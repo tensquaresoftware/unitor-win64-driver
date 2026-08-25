@@ -4,9 +4,9 @@ Times below are **CEST (UTC+2)** unless a log header says `started_utc`.
 
 ## Verdict
 
-Story **7.1 recorded as dated diagnostic** (operator Ask First **3**, 2026-08-25 14:45 CEST). Fail-closed pump policy **unchanged**. No invented Pass for the morning intermittent deaths.
+Story **7.1 recorded as dated diagnostic** (operator Ask First **3**, 2026-08-25 14:45 CEST). Fail-closed pump policy **unchanged**. No invented Pass for the **6.3 mid-session** deaths (Next Patch Fail ×2 / C3 loop) or for this day's morning **pre-pump hang**.
 
-After a healthy MidiSrv (real `enumerate_midi_ports` ~0.1 s), librarian Next Patch and a short notes loop **held** on two live tees. Morning deaths still have **no** `MIDI I/O pump failed` / `session ended unexpectedly` line, so there is no evidence to switch kill-vs-survive sites. Observability-only print/flush of the first pump failure already landed in `5590ea4` (stop latch first, then print). If a later death hits the pump path, the tee should keep `MIDI I/O pump failed: …` then the CLI `(K=…)` line. A hang **before** the pump (no `MIDI I/O running`) still will not print that line.
+After a healthy MidiSrv (real `enumerate_midi_ports` ~0.1 s), librarian Next Patch and a short notes loop **held** on two live tees. The morning 7.1 tee hung after Emagic init and never reached `MIDI I/O running` — that is not the 6.3 mid-session death, and it still has **no** `MIDI I/O pump failed` / `session ended unexpectedly` line, so there is no evidence to switch kill-vs-survive sites. Observability-only print/flush of the first pump failure already landed in `5590ea4` (stop latch first, then print). If a later death hits the pump path, the tee should keep `MIDI I/O pump failed: …` then the CLI `(K=…)` line. A hang **before** the pump (no `MIDI I/O running`) still will not print that line.
 
 `--auto-session` is not the fix. Companion UI remains Epic 8.
 
@@ -48,4 +48,5 @@ After a healthy MidiSrv (real `enumerate_midi_ports` ~0.1 s), librarian Next Pat
 
 - Recapture a real **pump-path** death under tee before any `recordPumpFailure` survive split
 - midisrv sticky recovery remains admin / UAC (Epic 8 companion)
-- `--auto-session` is not the product success path
+
+Standing constraint (not leftover work): `--auto-session` is not the product success path.

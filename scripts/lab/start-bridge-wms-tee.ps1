@@ -22,7 +22,7 @@ if (-not (Test-Path $exe)) {
 
 Write-Host "LOG=$log"
 Write-Host "Starting Bridge. Do Matrix-Control #1 then Next Patch."
-Write-Host "Watch for: MIDI I/O pump failed"
+Write-Host "Watch for: MIDI I/O pump failed / session ended unexpectedly"
 Write-Host ""
 
 $psi = New-Object System.Diagnostics.ProcessStartInfo

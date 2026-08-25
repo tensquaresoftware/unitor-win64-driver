@@ -39,5 +39,26 @@ class MidisrvEnumHelpersTests(unittest.TestCase):
         self.assertIn("spawn failed", result.error)
 
 
+class BridgeFailNeedlesTests(unittest.TestCase):
+    def test_bridge_fail_lines_hits_pump_failed(self) -> None:
+        log = "MIDI I/O running\nMIDI I/O pump failed: ReadBulk failed\n"
+        hits = lab_midi.bridge_fail_lines(log)
+        self.assertEqual(hits, ["MIDI I/O pump failed: ReadBulk failed"])
+
+    def test_bridge_fail_lines_hits_session_ended_unexpectedly(self) -> None:
+        log = (
+            "MIDI I/O running\n"
+            "MIDI I/O session ended unexpectedly (K=1)\n"
+        )
+        hits = lab_midi.bridge_fail_lines(log)
+        self.assertEqual(
+            hits, ["MIDI I/O session ended unexpectedly (K=1)"]
+        )
+
+    def test_bridge_fail_lines_ignores_healthy_running(self) -> None:
+        log = "MIDI I/O running\n"
+        self.assertEqual(lab_midi.bridge_fail_lines(log), [])
+
+
 if __name__ == "__main__":
     raise SystemExit(unittest.main())
