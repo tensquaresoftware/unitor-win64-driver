@@ -27,7 +27,7 @@ This hobby / open-source project (Ten Square Software) ships **two editions** of
 6. Try your first MIDI notes  
 7. Try your first SysEx transfer  
 8. Fix common problems  
-9. Recover when MIDI is stuck (Windows 11 guide — reboot path)  
+9. Recover when MIDI is stuck (Windows 11 guide — Unitor MT4 Companion; reboot last-resort)  
 10. Unplug / replug the MT4  
 11. Know what works and what does not  
 12. Use two MT4 interfaces (if you have a second unit)  

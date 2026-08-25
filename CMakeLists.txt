@@ -197,6 +197,8 @@ enable_testing()
 add_test(NAME BridgeTests COMMAND $<TARGET_FILE:BridgeTests>)
 
 # AD-11 MIDI Path harness (Windows WinMM + QPC). Separate from BridgeTests.
+# Epic 8.1 companion is a second Win32 exe beside Bridge — not folded into Bridge.
 if(WIN32)
     add_subdirectory(tools/midi-path-harness)
+    add_subdirectory(tools/mt4-companion)
 endif()

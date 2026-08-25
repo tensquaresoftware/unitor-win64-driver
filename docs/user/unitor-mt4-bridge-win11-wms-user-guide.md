@@ -5,7 +5,7 @@ title: Unitor MT4 Bridge — Windows 11 user guide
 author: Guillaume DUPONT
 created: 2026-08-21
 updated: 2026-08-25
-version: "1.2"
+version: "1.3"
 product_version: "0.1.0"
 ---
 
@@ -105,7 +105,7 @@ Do **not** turn SmartScreen off globally or run copies from untrusted mirrors. O
 
 After installation, **Unitor MT4 Bridge** starts on its own when you sign in to Windows. It is **not** a Windows service running in the background for every account: it is a program tied to **your user session**.
 
-Once you are signed in (or after you plug in the MT4), Windows should show ports **`MT4 In 1`**, **`MT4 In 2`**, **`MT4 Out 1`** … **`MT4 Out 4`**. You can also start **Unitor MT4 Bridge** by hand from the Start menu.
+Once you are signed in (or after you plug in the MT4), Windows should show ports **`MT4 In 1`**, **`MT4 In 2`**, **`MT4 Out 1`** … **`MT4 Out 4`**. You can also start **Unitor MT4 Bridge** by hand from the Start menu. The same Start menu folder includes **Unitor MT4 Companion**, which shows whether the session is OK and lets you recover without a terminal.
 
 To **turn off** automatic start: open the Bridge folder in the Start menu and choose **Unregister Auto-Start**. Uninstalling also removes automatic start, but only for the Windows user who runs the uninstall. On another Windows account that still had Auto-Start, sign in as that user and choose **Unregister Auto-Start** (or run `Bridge.exe --unregister-auto-start`) before you expect logon to stay quiet.
 
@@ -224,21 +224,27 @@ Send controllers or notes first for **Computer Mode**, then retry SysEx.
 
 # Recover when MIDI is stuck
 
-If MIDI looks stuck after you stop the Bridge or after a messy quit, use this **simple** recovery — **no** PowerShell, **no** Administrator terminal:
+If MIDI looks stuck after you stop the Bridge or after a messy quit, start with **Unitor MT4 Companion** from the Start menu (next to **Unitor MT4 Bridge**). It shows four facts together: session OK, session failed, Windows MIDI stuck, and ports present.
 
-1. Close your DAW (and other MIDI apps).
-2. Quit **Unitor MT4 Bridge** if it is still running.
-3. **Reboot** the PC.
-4. After sign-in, launch **Unitor MT4 Bridge** **once** (or rely on automatic start), then open the DAW.
+Recover **without** PowerShell and **without** an Administrator terminal:
+
+1. Close your DAW (and other MIDI apps) if you are about to repair Windows MIDI.
+2. Open **Unitor MT4 Companion**.
+3. Use **Restart session** to stop the Bridge, then start **one** Windows MIDI Services session.
+4. If Windows MIDI is stuck, use **Repair Windows MIDI**. Windows may ask for permission. If you cancel, repair does not run and the companion stays without Administrator rights.
+5. If the MT4 cable is the problem, use **USB reminder**: unplug and replug the MT4, then rescan MIDI in your DAW. That is not a reboot.
+
+**Last resort:** reboot the PC only if the companion cannot recover. After sign-in, launch **Unitor MT4 Bridge** **once** (or rely on automatic start), then open the DAW.
 
 # Unplug and replug the MT4
 
 1. Unplug: that interface’s ports disappear.
 2. Plug back in: the Bridge recreates the ports.
-3. If needed, rescan MIDI in your software, or quit and relaunch the Bridge, then rescan.
+3. If needed, rescan MIDI in your software, or use **Unitor MT4 Companion** → **Restart session**, then rescan.
+4. **USB reminder** in the companion repeats that unplug/replug + DAW rescan message.
 
-**OK recovery:** host MIDI rescan and/or a supervised Bridge restart.  
-**Not the normal unplug/replug fix:** a full Windows reboot (reboot is reserved for the stuck-MIDI case above).
+**OK recovery:** host MIDI rescan and/or a supervised Bridge restart (including **Restart session** in the companion).  
+**Not the unplug/replug fix:** a full Windows reboot (reboot stays last-resort in [Recover when MIDI is stuck](#recover-when-midi-is-stuck)).
 
 # Know what works and what does not
 

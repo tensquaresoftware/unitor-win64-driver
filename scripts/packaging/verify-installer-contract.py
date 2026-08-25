@@ -34,7 +34,9 @@ ISS_SHARED_NEEDLES: tuple[tuple[str, str], ...] = (
     ("ERROR_SUCCESS_REBOOT_REQUIRED", "pnputil reboot honesty"),
     ("Abort", "gate-failure rollback"),
     ("BridgeRunningWarning", "upgrade MIDI interrupt warning"),
-    ("CloseApplicationsFilter=Bridge.exe", "close Bridge only"),
+    ("CloseApplicationsFilter=Bridge.exe,Mt4Companion.exe", "Win11 close Bridge+companion"),
+    ("{#BridgeSource}\\Mt4Companion.exe", "Win11 companion payload"),
+    ("Unitor MT4 Companion", "Win11 companion Start Menu name"),
     (PUBLISHER_URL, "real publisher URL"),
     ("builds\\release\\Release", "Release default BridgeSource"),
     ("unregister-autostart-user.ps1", "uninstall helper payload"),
@@ -163,6 +165,26 @@ def _assert_all_install_gates_branches(iss_text: str) -> None:
         fail("Win11 AllInstallGatesPassed must include GAutoStartOk")
 
 
+def _assert_companion_win11_only(iss_text: str) -> None:
+    if not re.search(
+        r"#if RequireVirtualMidi\s+CloseApplicationsFilter=Bridge\.exe\s+"
+        r"#else\s+CloseApplicationsFilter=Bridge\.exe,Mt4Companion\.exe\s+#endif",
+        iss_text,
+    ):
+        fail("Win10 must close Bridge.exe only; Win11 must also close Mt4Companion.exe")
+    if not re.search(
+        r"#if !RequireVirtualMidi\s+; Win11 companion[^\n]*\s+"
+        r'Source: "\{#BridgeSource\}\\Mt4Companion\.exe"',
+        iss_text,
+    ):
+        fail("Mt4Companion.exe payload must stay inside #if !RequireVirtualMidi")
+    if not re.search(
+        r"#if !RequireVirtualMidi\s+Name: \"\{group\}\\Unitor MT4 Companion\"",
+        iss_text,
+    ):
+        fail("Unitor MT4 Companion Start Menu shortcut must stay inside #if !RequireVirtualMidi")
+
+
 def _assert_iss_dual_flavor_gates(iss_text: str) -> None:
     needles = (
         ("VirtualMidiGateRequired and (not VirtualMidiPresent)", "conditional Win10 DLL gate"),
@@ -182,6 +204,7 @@ def _assert_iss_dual_flavor_gates(iss_text: str) -> None:
     if iss_text.count("#define MyAppId") != 1:
         fail("public-installer.iss must keep a single MyAppId define")
     _assert_all_install_gates_branches(iss_text)
+    _assert_companion_win11_only(iss_text)
 
 
 def _assert_flavor_define_map(build_text: str) -> None:
@@ -391,7 +414,9 @@ def check_authenticode_surfaces(iss_text: str, build_text: str) -> None:
     must_contain(win11_en, "Run anyway", "Win11 EN SmartScreen mitigation")
     must_contain(win11_en, "Digital Signatures", "Win11 EN signed-check tip")
     must_contain(win11_en, "does **not** pause", "Win11 EN plug-before-Setup")
-    must_contain(win11_en, "reboot", "Win11 EN non-geek MIDI recovery")
+    must_contain(win11_en, "Unitor MT4 Companion", "Win11 EN companion recovery")
+    must_contain(win11_fr, "Unitor MT4 Companion", "Win11 FR companion recovery")
+    must_contain(user_router, "Unitor MT4 Companion", "README companion reading order")
     must_contain(win11_en, "Windows MIDI Services is missing", "Win11 EN WMS-missing recovery")
     must_contain(win11_fr, "Exécuter quand même", "Win11 FR SmartScreen mitigation")
     must_contain(win11_fr, "Débloquer", "Win11 FR SmartScreen Unblock")

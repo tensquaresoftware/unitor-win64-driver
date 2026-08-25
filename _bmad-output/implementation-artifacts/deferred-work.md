@@ -505,3 +505,17 @@ Design note already captured in the longevity guide (not an open deferral): afte
   summary: No automated test asserts that the first `recordPumpFailure` prints `MIDI I/O pump failed:` on stderr; proof remains a live death under tee.
   evidence: 7.1 review (defer) — `BridgeTests` does not link `DeviceSession.cpp`; diagnostic close did not recapture a pump-path death.
 
+## Deferred from: bmad-build spec-8-1-companion-status-and-recovery.md (2026-08-25)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-companion-status-and-recovery.md`
+  summary: Companion MIDI names use a timed WinMM child, not the Windows MIDI Services App SDK Bridge uses to create ports.
+  evidence: Review — `unitor_setup_microsoft_midi_app_sdk` also compiles WmsMidiBackend into the target; confirm on Win11 lab whether DAW-visible `MT4 In`/`MT4 Out` appear in WinMM.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-companion-status-and-recovery.md`
+  summary: Companion has no custom icon; Start Menu entry may look generic next to Bridge.
+  evidence: Review — `Mt4Companion.rc.in` is VERSIONINFO only.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-companion-status-and-recovery.md`
+  summary: No single-instance mutex; two companion windows can each start a Bridge session.
+  evidence: Review — restart is stop-then-one-start per window, not globally serialized.
+

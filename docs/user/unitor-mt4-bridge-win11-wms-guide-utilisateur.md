@@ -5,7 +5,7 @@ title: Unitor MT4 Bridge — Guide utilisateur Windows 11
 author: Guillaume DUPONT
 created: 2026-08-21
 updated: 2026-08-25
-version: "1.2"
+version: "1.3"
 product_version: "0.1.0"
 ---
 
@@ -105,7 +105,7 @@ Ne désactivez pas SmartScreen globalement. Sur un PC géré, **Exécuter quand 
 
 Après l’installation, **Unitor MT4 Bridge** se lance tout seul quand vous ouvrez votre session Windows. Ce n’est **pas** un service Windows qui tourne en arrière-plan pour tout le monde : c’est un programme lié **à votre compte utilisateur**.
 
-Une fois connecté (ou après avoir branché la MT4), Windows devrait proposer les ports **`MT4 In 1`**, **`MT4 In 2`**, **`MT4 Out 1`** … **`MT4 Out 4`**. Vous pouvez aussi lancer **Unitor MT4 Bridge** à la main depuis le menu Démarrer.
+Une fois connecté (ou après avoir branché la MT4), Windows devrait proposer les ports **`MT4 In 1`**, **`MT4 In 2`**, **`MT4 Out 1`** … **`MT4 Out 4`**. Vous pouvez aussi lancer **Unitor MT4 Bridge** à la main depuis le menu Démarrer. Le même dossier du menu Démarrer contient **Unitor MT4 Companion**, qui montre l’état de la session et permet de rétablir sans terminal.
 
 Pour **désactiver** le démarrage automatique : dans le menu Démarrer, ouvrez le dossier du Bridge et choisissez **Unregister Auto-Start**. La désinstallation retire aussi le démarrage automatique, mais seulement pour l’utilisateur Windows qui désinstalle. Sur un autre compte qui avait encore Auto-Start, connectez-vous avec ce compte et choisissez **Unregister Auto-Start** (ou lancez `Bridge.exe --unregister-auto-start`).
 
@@ -224,21 +224,27 @@ Envoyez d’abord des notes ou des contrôleurs pour le **Computer Mode**, puis 
 
 # Rétablir le MIDI quand il est coincé
 
-Si le MIDI semble bloqué après un arrêt du Bridge ou une fermeture malpropre, recovery **simple** — **sans** PowerShell et **sans** terminal Admin :
+Si le MIDI semble bloqué après un arrêt du Bridge ou une fermeture malpropre, commencez par **Unitor MT4 Companion** dans le menu Démarrer (à côté de **Unitor MT4 Bridge**). Les libellés de la fenêtre (états et boutons) sont en anglais : session OK, session failed, Windows MIDI stuck, ports present.
 
-1. Fermez le DAW (et les autres apps MIDI).
-2. Quittez **Unitor MT4 Bridge** s’il tourne encore.
-3. **Redémarrez** le PC.
-4. Après connexion, lancez **Unitor MT4 Bridge** **une fois** (ou laissez le démarrage automatique), puis rouvrez le DAW.
+Rétablissez **sans** PowerShell et **sans** terminal Administrateur :
+
+1. Fermez le DAW (et les autres apps MIDI) si vous allez réparer Windows MIDI.
+2. Ouvrez **Unitor MT4 Companion**.
+3. Utilisez **Restart session** pour arrêter le Bridge, puis lancer **une** session Windows MIDI Services.
+4. Si Windows MIDI est coincé, utilisez **Repair Windows MIDI**. Windows peut demander une autorisation. Si vous refusez, la réparation ne part pas et le companion reste sans droits Administrateur.
+5. Si le câble USB de la MT4 est en cause, utilisez **USB reminder** : débranchez et rebranchez la MT4, puis faites un rescan MIDI dans le DAW. Ce n’est pas un redémarrage du PC.
+
+**Dernier recours :** redémarrez le PC seulement si le companion n’y arrive pas. Après connexion, lancez **Unitor MT4 Bridge** **une fois** (ou laissez le démarrage automatique), puis rouvrez le DAW.
 
 # Débrancher et rebrancher la MT4
 
 1. Débranchez : les ports de cette interface disparaissent.
 2. Rebranchez : le Bridge recrée les ports.
-3. Au besoin, rescan MIDI, ou quittez / relancez le Bridge.
+3. Au besoin, rescan MIDI, ou **Unitor MT4 Companion** → **Restart session**, puis rescan.
+4. **USB reminder** dans le companion répète ce message débranchement / rebranchement + rescan dans le DAW.
 
-**OK :** rescan dans le logiciel et/ou redémarrage supervisé du Bridge.  
-**Pas** le correctif normal de débranchement : un redémarrage Windows (réservé au cas MIDI coincé ci-dessus).
+**OK :** rescan dans le logiciel et/ou redémarrage supervisé du Bridge (y compris **Restart session** dans le companion).  
+**Pas** le correctif de débranchement : un redémarrage Windows (le reboot reste le dernier recours dans [Rétablir le MIDI quand il est coincé](#rétablir-le-midi-quand-il-est-coincé)).
 
 # Savoir ce qui marche et ce qui ne marche pas
 
