@@ -491,3 +491,9 @@ Design note already captured in the longevity guide (not an open deferral): afte
   summary: Optional Win11 clock / MTC / ≥1 h WMS longevity cells left blank (not run).
   evidence: Spec Ask First default — out of 6.3 minimum.
 
+## Deferred from: bmad-build WMS session robustness + companion (2026-08-25)
+
+- source_spec: none
+  summary: Musician companion / tray UI for Bridge status and one-click session or midisrv recovery without PowerShell Admin.
+  evidence: Split from the combined 2026-08-25 intent so Epic 7 (WMS session survival) can ship independently; companion is Epic 8.
+

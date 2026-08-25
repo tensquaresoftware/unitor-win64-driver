@@ -20,14 +20,16 @@ bool pollOneUnitOnce(
     {
         printDeviceHostCounters(unit.session->CopyDeviceHostCounters());
         std::cerr << "MIDI I/O pump failed (K=" << unit.unitOrdinalK << "): "
-                  << pumpError << '\n';
+                  << pumpError << '\n'
+                  << std::flush;
         return false;
     }
     if (!unit.session->IsRunning())
     {
         printDeviceHostCounters(unit.session->CopyDeviceHostCounters());
         std::cerr << "MIDI I/O session ended unexpectedly (K=" << unit.unitOrdinalK
-                  << ")\n";
+                  << ")\n"
+                  << std::flush;
         return false;
     }
 

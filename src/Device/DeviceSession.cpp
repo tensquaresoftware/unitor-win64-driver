@@ -134,18 +134,6 @@ std::size_t DeviceSession::findInPortIndex(uint8_t cableIndex) const noexcept
     return inPortCount_;
 }
 
-void DeviceSession::recordPumpFailure(const std::string& message)
-{
-    {
-        std::lock_guard<std::mutex> lock(pumpErrorMutex_);
-        if (pumpError_.empty())
-        {
-            pumpError_ = message;
-        }
-    }
-    stopPump_.store(true);
-}
-
 bool DeviceSession::TakePumpFailure(std::string& errorOut)
 {
     std::lock_guard<std::mutex> lock(pumpErrorMutex_);

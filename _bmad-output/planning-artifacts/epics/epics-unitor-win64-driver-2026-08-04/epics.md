@@ -18,11 +18,11 @@ inputDocuments:
 status: complete
 project: unitor-win64-driver
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-08-25
 uxContract: none-v1
 note: UX installer bar inherited from Architecture AD-12 checklist only; no bmad-ux DESIGN/EXPERIENCE
-storyCount: 22
-epicCount: 5
+storyCount: 27
+epicCount: 8
 validation:
   frCoverage: pass
   architecture: pass
@@ -251,6 +251,21 @@ After this epic, the Bridge uses Windows MIDI Services for virtual ports on Wind
 **Depends on:** Epic 5 (measurement method at least); Win11 lab machine
 **User journeys:** Honest free GitHub + ready-to-run community path without depending on virtualMIDI SDK redistribution
 **Does not include:** Paid Authenticode; VirtualMIDI MSI embed; kernel driver; Epic 5 implementation
+
+### Epic 7: WMS session survival for librarian and DAW use
+After this epic, a Win11 user can keep a live Windows MIDI Services Bridge session through normal Matrix-Control librarian work and a short DAW + second-client notes loop, without the Bridge process dying and leaving the MT4 stuck in Patch mode.
+**FRs covered:** Studio-usable WMS session (post-6.3 lab); does not reopen Epic 6 packaging
+**Also:** Fail-closed vs survive policy for MIDI I/O pump errors; lab proof on Next Patch + short multi-client notes
+**Depends on:** Epic 6 done; Win11 + MT4 + WMS lab
+**User journeys:** Librarian / DAW session stays alive
+**Does not include:** Companion UI (Epic 8); replaying 6.3 Validation Matrix smokes; ≥1 h longevity as hard gate; Matrix-Control Store / Master-dump UI bugs
+
+### Epic 8: Musician companion for Bridge recovery
+After this epic, a Win11 musician can see Bridge / session / Windows MIDI health and trigger recovery (restart session, repair MIDI Windows / midisrv with elevation if Windows requires it, USB unplug/replug reminder) without PowerShell Admin.
+**FRs covered:** Musician-facing recovery surface
+**Depends on:** Epic 7 (companion must not excuse a dying session)
+**User journeys:** Status at a glance + rescue gestures without a terminal
+**Does not include:** Heavy JUCE unless needed; packaged Python community app; masking engine failure with Auto-Start only
 
 ## Epic 1: First Working MT4 MIDI
 
@@ -740,3 +755,65 @@ So that the community path is not “compiles only.”
 **And** multi-client expectations are documented for WMS (replace VirtualMIDI-only AD-8 ceilings where needed)
 
 **Traces:** FR-6, FR-8, FR-9, SM-1, SM-2, SM-7; Correct Course 2026-08-10
+
+## Epic 7: WMS session survival for librarian and DAW use
+
+**Status:** in-progress (opened 2026-08-25 after Epic 6 done). Lab 2026-08-25 showed intermittent Bridge death under WMS (Matrix-Control Next Patch Fail ×2 then Pass; multi-client C3 loop died mid-stream; Patch LED / midisrv sticky).
+
+After this epic, a studio user on **Windows 11** can keep one Bridge process alive through normal Matrix-Control librarian use and a short Live + MIDI-OX notes loop. A death that leaves the MT4 in Patch mode is either fixed or documented with a dated honest Fail and a follow-up plan — never hidden by `--auto-session` hot-plug alone.
+
+**FRs / NFRs:** Studio-usable WMS session after 6.3 stamps; fail-closed honesty  
+**Depends on:** Epic 6 complete; Win11 + MT4 + WMS lab  
+**Out of scope:** Companion / tray UI (Epic 8); replaying 6.3 notes/CC / Matrix-Control GUI / multi-client smokes “to be sure”; tag/release v1.0.0; dual-MT4; Authenticode; virtualMIDI MSI; Matrix-Control Store sticky / Master-dump UI (other repo); ≥1 h longevity / clock / MTC as hard gate
+
+### Story 7.1: Keep WMS Bridge session alive during librarian and DAW use
+
+As a studio user on Windows 11,
+I want a Bridge session under Windows MIDI Services to stay alive while I use Matrix-Control and a DAW plus a second MIDI client,
+So that the MT4 does not silently drop into Patch mode and leave Windows MIDI stuck.
+
+**Acceptance Criteria:**
+
+**Given** Win11 + MT4 + WMS with a live Bridge `--start-session` and a durable console/log
+**When** the intermittent session death is reproduced (Matrix-Control Next Patch and/or short multi-client notes)
+**Then** the cause (or dated provisional cause) is recorded with the console/log line, including `MIDI I/O pump failed` when that path fires
+
+**Given** that evidence
+**When** fail-closed vs survive-for-librarian is decided
+**Then** the Bridge implements that policy with a **minimal** change — a librarian-normal error must not require restarting the Bridge; true transport death may still fail closed
+
+**Given** the change (or honest diagnostic-only close)
+**When** lab retests Matrix-Control Next Patch and a short multi-client notes loop
+**Then** the session does not die immediately, or the Fail is dated and honest — `--auto-session` alone is not the fix
+
+**Traces:** Post-6.3 lab 2026-08-25; deferred session-death entry; AD-9 session lifecycle
+
+## Epic 8: Musician companion for Bridge recovery
+
+**Status:** backlog (split 2026-08-25; must not start as a substitute for Epic 7).
+
+After this epic, a Win11 musician can see whether the Bridge session is OK, in failure, Windows MIDI is stuck, or ports are present — and can trigger rescue gestures from a small app, not a terminal.
+
+**FRs / NFRs:** Musician-facing recovery; elevation only when Windows requires it for midisrv  
+**Depends on:** Epic 7 (status must reflect a session that is meant to stay alive)  
+**Out of scope:** Heavy JUCE unless needed; packaged Python community binary; using the companion to excuse an unfixed session death; PowerShell Admin as the only recovery path
+
+### Story 8.1: Companion status and recovery without PowerShell
+
+As a Win11 musician,
+I want a small companion that shows Bridge / session / Windows MIDI health and offers recovery actions,
+So that I can get out of a stuck session without opening an Administrator PowerShell.
+
+**Acceptance Criteria:**
+
+**Given** a running or failed WMS Bridge session on Win11
+**When** the musician opens the companion
+**Then** they see clear states: session OK / session failed / Windows MIDI stuck / ports present
+
+**Given** a blocked or dead session
+**When** they use the companion actions
+**Then** they can restart the session, repair Windows MIDI / midisrv (with elevation if Windows requires it), and see a USB unplug/replug reminder — without PowerShell
+
+**And** the companion does not replace Epic 7’s engine fix
+
+**Traces:** Split from 2026-08-25 combined intent; 6.3 deferred companion; midisrv recovery capsule 2026-08-21

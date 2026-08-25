@@ -1,4 +1,4 @@
-#include "Device/DeviceSessionSupport.h"
+#include "Device/DeviceSession.h"
 
 #include <cstdio>
 #include <iostream>
@@ -15,6 +15,24 @@ std::string formatPortCableFailure(
     stream << direction << " failed on Port " << (portIndex + 1)
            << " (cable index " << static_cast<unsigned>(cableIndex) << "): " << detail;
     return stream.str();
+}
+
+void DeviceSession::recordPumpFailure(const std::string& message)
+{
+    bool firstFailure = false;
+    {
+        std::lock_guard<std::mutex> lock(pumpErrorMutex_);
+        if (pumpError_.empty())
+        {
+            pumpError_ = message;
+            firstFailure = true;
+        }
+    }
+    if (firstFailure)
+    {
+        std::cerr << "MIDI I/O pump failed: " << message << '\n' << std::flush;
+    }
+    stopPump_.store(true);
 }
 
 bool isUniversalDeviceInquiry(const uint8_t* midiBytes, std::size_t byteCount) noexcept
