@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Smoke — MT4 mid-size Matrix SysEx round-trip (Bridge)
 author: Guillaume DUPONT
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-08-21
 ---
 
 # Smoke — mid-size Matrix SysEx round-trip (Bridge + host MIDI)
@@ -77,3 +77,11 @@ Do not blame the Matrix if MT4 DIN LEDs show activity on a Fail.
 - Harness + checklist shipped; Bridge async IN reorder harvest under test.
 - **Not closed at 100 % yet:** intermittent device→host patch dump TIMEOUT / short frames (`demux_spans=274` without `send_ok`). Pushes and master dumps are usually solid.
 - See spec Design Notes for stamps.
+
+## Lab notes (2026-08-21) — Win11 WMS Pass (credited)
+
+- **Result:** **Pass** — Win11 x64 + **Windows MIDI Services** + MT4; Matrix mid harness at **100 %**.
+- **Credit only** (operator-attested short-run). Source: Intent of `_bmad-output/implementation-artifacts/spec-wms-session-longevity-stress.md` (“Short WMS lab runs already hit 100% on Matrix mid, bank burst, and long DIN SysEx”).
+- Durable capsule: [`docs/tests/lab-evidence/wms-short-sysex-2026-08-21/README.md`](../lab-evidence/wms-short-sysex-2026-08-21/README.md).
+- midisrv post-stop caveat: [`docs/tests/lab-evidence/wms-midisrv-restart-2026-08-21/README.md`](../lab-evidence/wms-midisrv-restart-2026-08-21/README.md).
+- **Not** a Matrix-Control GUI stamp (see `smoke-epic2-matrix-control-mt4.md` Win11 rows — still open).

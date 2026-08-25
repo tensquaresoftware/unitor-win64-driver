@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Smoke — MT4 long SysEx DIN loopback (palier 3)
 author: Guillaume DUPONT
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-08-21
 ---
 
 # Smoke — long SysEx DIN loopback (palier 3, option A)
@@ -82,3 +82,11 @@ Hardware control (do not reopen): macOS Apple already 100 % on 1024/4096/14708 �
   re-run after settle is the evidence SSOT.
 - Windows Bridge: use prompt `docs/tests/lab-prompts/lab-palier-3-sysex-long-loopback.md`
   and spec `spec-sysex-long-loopback-2.md`.
+
+## Lab notes (2026-08-21) — Win11 WMS Pass (credited)
+
+- **Result:** **Pass** — Win11 x64 + **Windows MIDI Services** + MT4; long DIN SysEx loopback harness at **100 %**.
+- **Credit only** (operator-attested short-run). Source: Intent of `_bmad-output/implementation-artifacts/spec-wms-session-longevity-stress.md` (“Short WMS lab runs already hit 100% on Matrix mid, bank burst, and long DIN SysEx”).
+- Durable capsule: [`docs/tests/lab-evidence/wms-short-sysex-2026-08-21/README.md`](../lab-evidence/wms-short-sysex-2026-08-21/README.md).
+- midisrv post-stop caveat: [`docs/tests/lab-evidence/wms-midisrv-restart-2026-08-21/README.md`](../lab-evidence/wms-midisrv-restart-2026-08-21/README.md).
+- **Not** a Matrix-Control GUI stamp.

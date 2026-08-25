@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Smoke — MT4 Matrix bank burst SysEx (palier 2)
 author: Guillaume DUPONT
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-08-21
 ---
 
 # Smoke — Matrix bank burst (100× patch dump)
@@ -89,3 +89,11 @@ Do not blame the Matrix if MT4 DIN LEDs show activity on a Fail.
   still fired once per cold Start (palier-1 guard retained).
   Command: `python scripts/lab/sysex-matrix-bank-loop.py --with-bridge --pass-percent 100`.
 - Palier 3 mega-SysEx: deferred (out of scope for this checklist).
+
+## Lab notes (2026-08-21) — Win11 WMS Pass (credited)
+
+- **Result:** **Pass** — Win11 x64 + **Windows MIDI Services** + MT4; Matrix bank burst harness at **100 %**.
+- **Credit only** (operator-attested short-run). Source: Intent of `_bmad-output/implementation-artifacts/spec-wms-session-longevity-stress.md` (“Short WMS lab runs already hit 100% on Matrix mid, bank burst, and long DIN SysEx”).
+- Durable capsule: [`docs/tests/lab-evidence/wms-short-sysex-2026-08-21/README.md`](../lab-evidence/wms-short-sysex-2026-08-21/README.md).
+- midisrv post-stop caveat: [`docs/tests/lab-evidence/wms-midisrv-restart-2026-08-21/README.md`](../lab-evidence/wms-midisrv-restart-2026-08-21/README.md).
+- **Not** a Matrix-Control GUI stamp (optional vector `#6` may cite this harness credit; hard vectors `#1`–`#5` remain GUI-only).

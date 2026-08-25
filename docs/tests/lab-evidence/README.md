@@ -12,6 +12,8 @@ Curated proof packs for lab failures and overnight runs that we want to remember
 | [`overnight-combined-windows-2026-08-11/`](overnight-combined-windows-2026-08-11/) | Windows overnight **hybrid** Matrix In1/Out1 + long DIN Out2→In2 (~8 h, Bridge `a896f9a`): **100 %** (227/227 mid, bank, long) |
 | [`midi-path-harness-software-loop-2026-08-11/`](midi-path-harness-software-loop-2026-08-11/) | Story 5.1 software-loop Pass (~2 ms mean QPC WinMM); soft-echo plumbing only — **not** Gate confirm; seeds baseline under [`docs/dev/measurements/`](../../dev/measurements/) |
 | [`midi-path-harness-hardware-loop-2026-08-11/`](midi-path-harness-hardware-loop-2026-08-11/) | Hardware-loop Pass Out 2→In 2 with classical `jitter_us_p99` (~2.32 ms / ~0.73 ms; p99≡max at n=100); soft-echo OFF; Gate **(a)** confirm evidence |
+| [`wms-short-sysex-2026-08-21/`](wms-short-sysex-2026-08-21/) | Win11 + WMS short harness credit: Matrix mid / bank / long at **100 %** (2026-08-21); points at midisrv post-stop capsule — **not** Matrix-Control GUI UAT |
+| [`wms-midisrv-restart-2026-08-21/`](wms-midisrv-restart-2026-08-21/) | WMS midisrv post-stop enum stickiness + recovery (`Restart-Service midisrv`); provisional host-service cause |
 
 **Published method + latest tables (Story 5.2+):** [`docs/dev/measurements/`](../../dev/measurements/) — capsules here remain **raw evidence**; the measurements folder is the human-facing latest summary.
 
