@@ -49,6 +49,7 @@
 #define MyAppName "Unitor MT4 Bridge"
 #define MyAppPublisher "Ten Square Software"
 #define MyAppExeName "Bridge.exe"
+#define MyCompanionExeName "Mt4Companion.exe"
 #define MyAppId "{{A7C3E91F-4B2D-4E8A-9F1C-6D5E8A3B2C10}}"
 #define InstallDirName "Ten Square Software\Unitor MT4 Bridge"
 #define MyAppPublisherURL "https://github.com/tensquaresoftware/unitor-win64-driver"
@@ -90,7 +91,7 @@ CloseApplications=yes
 #if RequireVirtualMidi
 CloseApplicationsFilter=Bridge.exe
 #else
-CloseApplicationsFilter=Bridge.exe,Mt4Companion.exe
+CloseApplicationsFilter=Bridge.exe,{#MyCompanionExeName}
 #endif
 RestartApplications=no
 
@@ -103,7 +104,7 @@ WelcomeLabel2=This will install [name/ver] on your computer.%n%nIt associates yo
 FinishedLabel=Setup has finished installing [name] on your computer.%n%nAfter the next sign-in (or when you plug in the MT4), virtual MIDI ports should appear without launching the Bridge by hand.%n%nGetting started: https://github.com/tensquaresoftware/unitor-win64-driver/blob/main/docs/user/README.md
 #else
 WelcomeLabel2=This will install [name/ver] on your computer.%n%nIt associates your Emagic MT4 with WinUSB, installs the Bridge (Windows MIDI Services path), and registers Auto-Start for your user session.%n%nYou do not need virtualMIDI. Windows 11 with Windows MIDI Services is required. An empty MIDI port list is not a successful install.
-FinishedLabel=Setup has finished installing [name] on your computer.%n%nAfter the next sign-in (or when you plug in the MT4), MIDI ports should appear via Windows MIDI Services without launching the Bridge by hand.%n%nUnitor MT4 Companion is in the same Start menu folder if MIDI looks stuck.%n%nGetting started: https://github.com/tensquaresoftware/unitor-win64-driver/blob/main/docs/user/README.md
+FinishedLabel=Setup has finished installing [name] on your computer.%n%nAfter the next sign-in (or when you plug in the MT4), MIDI ports should appear via Windows MIDI Services without launching the Bridge by hand.%n%nUnitor MT4 Companion is in the same Start menu folder if MIDI looks stuck. It also starts with Windows as an icon next to the clock; uncheck Start with Windows in its window if you only want the Start menu shortcut.%n%nGetting started: https://github.com/tensquaresoftware/unitor-win64-driver/blob/main/docs/user/README.md
 #endif
 #if RequireVirtualMidi
 ApplicationsFound=Setup detected that Unitor MT4 Bridge is still running.%n%nContinuing will close it and interrupt any active MIDI session.
@@ -121,7 +122,7 @@ Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription
 Source: "{#BridgeSource}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 #if !RequireVirtualMidi
 ; Win11 companion (status + recovery). Not shipped on the Win10 virtualMIDI flavor.
-Source: "{#BridgeSource}\Mt4Companion.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BridgeSource}\{#MyCompanionExeName}"; DestDir: "{app}"; Flags: ignoreversion
 #endif
 ; WinUSB association package (GUID must match src/Usb/WinUsbTransport.h)
 Source: "mt4-winusb.inf"; DestDir: "{app}\drivers"; Flags: ignoreversion
@@ -131,7 +132,7 @@ Source: "unregister-autostart-user.ps1"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "{#BridgeSessionParams}"
 #if !RequireVirtualMidi
-Name: "{group}\Unitor MT4 Companion"; Filename: "{app}\Mt4Companion.exe"
+Name: "{group}\Unitor MT4 Companion"; Filename: "{app}\{#MyCompanionExeName}"
 #endif
 Name: "{group}\Unregister Auto-Start"; Filename: "{app}\{#MyAppExeName}"; Parameters: "--unregister-auto-start"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "{#BridgeSessionParams}"; Tasks: desktopicon
@@ -175,6 +176,7 @@ const
 var
   GWinUsbOk: Boolean;
   GAutoStartOk: Boolean;
+  GCompanionLogonOk: Boolean;
   GHadAutoStartBefore: Boolean;
   GRebootRecommended: Boolean;
   GGatesFailedMessage: string;
@@ -245,6 +247,7 @@ begin
   Result := True;
   GWinUsbOk := False;
   GAutoStartOk := False;
+  GCompanionLogonOk := False;
   GHadAutoStartBefore := False;
   GRebootRecommended := False;
   GGatesFailedMessage := '';
@@ -390,6 +393,49 @@ begin
   Result := True;
 end;
 
+function UnregisterCompanionLogonBestEffort: Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := False;
+  if not FileExists(ExpandConstant('{app}\{#MyCompanionExeName}')) then
+    Exit;
+  Log('Best-effort Companion logon unregister…');
+  if ExecAsOriginalUser(
+      ExpandConstant('{app}\{#MyCompanionExeName}'),
+      '--unregister-logon',
+      ExpandConstant('{app}'),
+      SW_HIDE,
+      ewWaitUntilTerminated,
+      ResultCode) then
+    Result := (ResultCode = 0)
+  else
+    Result := False;
+  Log('Unregister Companion logon best-effort exit=' + IntToStr(ResultCode));
+end;
+
+procedure RegisterCompanionLogonBestEffort;
+var
+  ResultCode: Integer;
+begin
+  GCompanionLogonOk := False;
+  if not FileExists(ExpandConstant('{app}\{#MyCompanionExeName}')) then
+    Exit;
+  WizardForm.StatusLabel.Caption := 'Registering Unitor MT4 Companion for sign-in…';
+  WizardForm.StatusLabel.Update;
+  if ExecAsOriginalUser(
+      ExpandConstant('{app}\{#MyCompanionExeName}'),
+      '--register-logon',
+      ExpandConstant('{app}'),
+      SW_HIDE,
+      ewWaitUntilTerminated,
+      ResultCode) then
+    GCompanionLogonOk := (ResultCode = 0)
+  else
+    GCompanionLogonOk := False;
+  Log('Register Companion logon best-effort exit=' + IntToStr(ResultCode));
+end;
+
 function AutoStartTaskPresent: Boolean;
 var
   ResultCode: Integer;
@@ -460,6 +506,12 @@ begin
     RegisterAutoStartBestEffort;
   end;
 
+  if GCompanionLogonOk then
+  begin
+    UnregisterCompanionLogonBestEffort;
+    GCompanionLogonOk := False;
+  end;
+
   if GWinUsbOk then
     GDriverStoreMayRemain := True;
 
@@ -484,6 +536,8 @@ begin
     begin
       AbortFailedGates;
     end;
+
+    RegisterCompanionLogonBestEffort;
 
     if VirtualMidiGateRequired and (not VirtualMidiPresent) then
     begin

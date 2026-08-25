@@ -33,6 +33,7 @@ add_executable(Mt4Companion WIN32
     CompanionDialog.cpp
     CompanionDialogLayout.cpp
     CompanionTray.cpp
+    CompanionLogon.cpp
     "${UNITOR_COMPANION_GEN}/Mt4Companion.rc"
     "${UNITOR_COMPANION_GEN}/Mt4Companion.manifest"
 )
@@ -69,10 +70,13 @@ add_custom_command(TARGET Mt4Companion POST_BUILD
 add_executable(Mt4CompanionTests
     CompanionStatusTests.cpp
     CompanionRecoveryTests.cpp
+    CompanionLogonTests.cpp
     CompanionStatus.cpp
     CompanionCopy.cpp
     CompanionPorts.cpp
     CompanionRecovery.cpp
+    CompanionLogon.cpp
+    CompanionWinUtil.cpp
 )
 
 set_target_properties(Mt4CompanionTests PROPERTIES
@@ -81,7 +85,8 @@ set_target_properties(Mt4CompanionTests PROPERTIES
 
 target_include_directories(Mt4CompanionTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(Mt4CompanionTests PRIVATE cxx_std_17)
-target_link_libraries(Mt4CompanionTests PRIVATE Catch2::Catch2WithMain)
+target_compile_definitions(Mt4CompanionTests PRIVATE UNICODE _UNICODE NOMINMAX)
+target_link_libraries(Mt4CompanionTests PRIVATE Catch2::Catch2WithMain advapi32 shell32)
 
 if(MSVC)
     target_compile_options(Mt4CompanionTests PRIVATE /W4 /permissive- /utf-8)

@@ -9,3 +9,4 @@ bool addCompanionTrayIcon(HWND hwnd);
 void removeCompanionTrayIcon(HWND hwnd);
 void showCompanionWindowCentered(HWND hwnd);
 void showCompanionTrayMenu(HWND hwnd);
+void showExistingCompanionWindow();

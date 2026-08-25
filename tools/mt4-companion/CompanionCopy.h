@@ -35,3 +35,5 @@ inline constexpr const char* kCompanionActivityUpdateFailed = "Could not update 
 inline constexpr const char* kCompanionNotePrefix = "Note: ";
 inline constexpr const char* kCompanionNoteHealthy = "Your MT4 is ready to use, enjoy!";
 inline constexpr const char* kCompanionNoteWait = "Please wait.";
+inline constexpr const char* kCompanionStartWithWindowsLabel = "Start with Windows";
+inline constexpr const char* kCompanionActivityLogonFailed = "Could not save Start with Windows.";

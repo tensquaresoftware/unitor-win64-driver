@@ -7,6 +7,7 @@
 
 inline constexpr wchar_t kCompanionWindowClass[] = L"UnitorMt4CompanionWindow";
 inline constexpr wchar_t kCompanionOwnerClass[] = L"UnitorMt4CompanionOwner";
+inline constexpr wchar_t kCompanionMutexName[] = L"Local\\UnitorMt4Companion";
 inline constexpr int kCompanionMargin = 16;
 inline constexpr int kCompanionButtonWidth = 250;
 inline constexpr int kCompanionButtonGap = 12;

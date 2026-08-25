@@ -2,6 +2,9 @@
 
 #include "CompanionDialog.h"
 
+#include "CompanionCopy.h"
+#include "CompanionWinUtil.h"
+
 #include <string>
 #include <vector>
 
@@ -16,6 +19,7 @@ struct LayoutMetrics
     int buttonWidth = 0;
     int buttonHeight = 0;
     int buttonGap = 0;
+    int checkboxWidth = 0;
     int panelPad = 0;
     int lineGap = 0;
     int innerWidth = 0;
@@ -87,7 +91,6 @@ LayoutMetrics measureLayout(HWND hwnd)
     RECT client = {};
     GetClientRect(hwnd, &client);
     metrics.margin = scalePx(kCompanionMargin, metrics.dpi);
-    metrics.buttonWidth = scalePx(kCompanionButtonWidth, metrics.dpi);
     metrics.buttonHeight = scalePx(kCompanionButtonHeight, metrics.dpi);
     metrics.buttonGap = scalePx(kCompanionButtonGap, metrics.dpi);
     metrics.panelPad = scalePx(kCompanionPanelPad, metrics.dpi);
@@ -135,6 +138,43 @@ void addInfoPanels(HWND hwnd, CompanionDialogState& state, HINSTANCE instance, c
     spec.id = kIdNote;
     spec.y = panelY + spec.height + metrics.buttonGap;
     state.note = createChild(spec, L"STATIC");
+}
+
+int measureStartWithWindowsWidth(HWND hwnd, HFONT font, UINT dpi)
+{
+    const std::wstring title = utf8ToWide(kCompanionStartWithWindowsLabel);
+    HDC hdc = GetDC(hwnd);
+    const HGDIOBJ previous = SelectObject(hdc, font);
+    SIZE size = {};
+    GetTextExtentPoint32W(hdc, title.c_str(), static_cast<int>(title.size()), &size);
+    SelectObject(hdc, previous);
+    ReleaseDC(hwnd, hdc);
+    return size.cx + scalePx(16, dpi) + scalePx(8, dpi);
+}
+
+void applyTopRowWidths(HWND hwnd, LayoutMetrics& metrics, HFONT font)
+{
+    metrics.checkboxWidth = measureStartWithWindowsWidth(hwnd, font, metrics.dpi);
+    const int leftover = metrics.innerWidth - metrics.buttonGap * 2 - metrics.checkboxWidth;
+    metrics.buttonWidth = leftover / 2;
+}
+
+void addLogonCheckbox(HWND hwnd, CompanionDialogState& state, HINSTANCE instance, const LayoutMetrics& metrics)
+{
+    const std::wstring title = utf8ToWide(kCompanionStartWithWindowsLabel);
+    CompanionControlSpec spec;
+    spec.parent = hwnd;
+    spec.instance = instance;
+    spec.font = state.uiFont;
+    spec.style = WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX;
+    spec.x = metrics.margin + metrics.buttonWidth + metrics.buttonGap + metrics.buttonWidth
+        + metrics.buttonGap;
+    spec.y = metrics.margin;
+    spec.width = metrics.checkboxWidth;
+    spec.height = metrics.buttonHeight;
+    spec.id = kIdStartWithWindows;
+    spec.title = title.c_str();
+    state.startWithWindows = createChild(spec, L"BUTTON");
 }
 
 struct TextWalkSpec
@@ -227,7 +267,7 @@ COLORREF companionPanelColor()
 
 void layoutCompanionControls(HWND hwnd, CompanionDialogState& state, HINSTANCE instance)
 {
-    const LayoutMetrics metrics = measureLayout(hwnd);
+    LayoutMetrics metrics = measureLayout(hwnd);
     state.uiFont = createUiFont(hwnd);
     state.panelBrush = CreateSolidBrush(kPanelFill);
     state.panelPadPx = metrics.panelPad;
@@ -235,8 +275,10 @@ void layoutCompanionControls(HWND hwnd, CompanionDialogState& state, HINSTANCE i
     state.marginPx = metrics.margin;
     state.buttonHeightPx = metrics.buttonHeight;
     state.buttonGapPx = metrics.buttonGap;
+    applyTopRowWidths(hwnd, metrics, state.uiFont);
     addActionButtons(hwnd, state, instance, metrics);
     addInfoPanels(hwnd, state, instance, metrics);
+    addLogonCheckbox(hwnd, state, instance, metrics);
 }
 
 void destroyCompanionDialogChrome(CompanionDialogState& state)
@@ -270,6 +312,37 @@ int paddedHeight(const CompanionDialogState& state, int textHeight)
     return state.panelPadPx + textHeight + state.panelPadPx;
 }
 
+struct CompanionContentBoxes
+{
+    RECT facts = {};
+    RECT note = {};
+    int clientHeight = 0;
+};
+
+CompanionContentBoxes measureCompanionContent(
+    const CompanionDialogState& state,
+    int innerWidth,
+    int factsText,
+    int noteText)
+{
+    CompanionContentBoxes boxes;
+    const int factsHeight = paddedHeight(state, factsText);
+    const int noteHeight = paddedHeight(state, noteText);
+    const int panelY = state.marginPx + state.buttonHeightPx + state.buttonGapPx;
+    const int noteY = panelY + factsHeight + state.buttonGapPx;
+    const int right = state.marginPx + innerWidth;
+    boxes.facts = {state.marginPx, panelY, right, panelY + factsHeight};
+    boxes.note = {state.marginPx, noteY, right, noteY + noteHeight};
+    boxes.clientHeight = noteY + noteHeight + state.marginPx;
+    return boxes;
+}
+
+void applyCompanionContentBoxes(CompanionDialogState& state, const CompanionContentBoxes& boxes)
+{
+    movePanel(state.facts, boxes.facts);
+    movePanel(state.note, boxes.note);
+}
+
 void sizeCompanionToContent(HWND hwnd, CompanionDialogState& state)
 {
     RECT client = {};
@@ -283,17 +356,10 @@ void sizeCompanionToContent(HWND hwnd, CompanionDialogState& state)
     const int noteText = measureTextHeight(hdc, state, textWidth, state.noteBody);
     SelectObject(hdc, previous);
     ReleaseDC(hwnd, hdc);
-    const int factsHeight = paddedHeight(state, factsText);
-    const int noteHeight = paddedHeight(state, noteText);
-    const int panelY = state.marginPx + state.buttonHeightPx + state.buttonGapPx;
-    const int noteY = panelY + factsHeight + state.buttonGapPx;
-    const RECT factsBox = {
-        state.marginPx, panelY, state.marginPx + innerWidth, panelY + factsHeight};
-    const RECT noteBox = {
-        state.marginPx, noteY, state.marginPx + innerWidth, noteY + noteHeight};
-    movePanel(state.facts, factsBox);
-    movePanel(state.note, noteBox);
-    RECT outer = {0, 0, client.right - client.left, noteY + noteHeight + state.marginPx};
+    const CompanionContentBoxes boxes =
+        measureCompanionContent(state, innerWidth, factsText, noteText);
+    applyCompanionContentBoxes(state, boxes);
+    RECT outer = {0, 0, client.right - client.left, boxes.clientHeight};
     const DWORD style = static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_STYLE));
     const DWORD exStyle = static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_EXSTYLE));
     AdjustWindowRectEx(&outer, style, FALSE, exStyle);

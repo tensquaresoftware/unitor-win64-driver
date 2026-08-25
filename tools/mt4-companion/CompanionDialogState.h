@@ -14,9 +14,11 @@ inline constexpr int kIdFacts = 101;
 inline constexpr int kIdNote = 106;
 inline constexpr int kIdRestart = 201;
 inline constexpr int kIdRepair = 202;
+inline constexpr int kIdStartWithWindows = 203;
 inline constexpr int kIdTrayOpen = 401;
 inline constexpr int kIdTrayExit = 402;
 inline constexpr UINT kMsgTrayIcon = WM_APP + 40;
+inline constexpr UINT kMsgShowFromOtherInstance = WM_APP + 41;
 
 struct CompanionDialogState
 {
@@ -24,6 +26,7 @@ struct CompanionDialogState
     HWND note = nullptr;
     HWND restart = nullptr;
     HWND repair = nullptr;
+    HWND startWithWindows = nullptr;
     HBRUSH panelBrush = nullptr;
     HFONT uiFont = nullptr;
     std::wstring factsBody;

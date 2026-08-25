@@ -1,5 +1,6 @@
 #include "CompanionTray.h"
 
+#include "CompanionDialog.h"
 #include "CompanionDialogState.h"
 #include "CompanionRecovery.h"
 #include "CompanionWinUtil.h"
@@ -74,6 +75,22 @@ void showCompanionWindowCentered(HWND hwnd)
         0,
         SWP_NOSIZE | SWP_SHOWWINDOW);
     SetForegroundWindow(hwnd);
+}
+
+void showExistingCompanionWindow()
+{
+    HWND hwnd = FindWindowW(kCompanionWindowClass, nullptr);
+    if (hwnd == nullptr)
+    {
+        return;
+    }
+    DWORD processId = 0;
+    GetWindowThreadProcessId(hwnd, &processId);
+    if (processId != 0)
+    {
+        AllowSetForegroundWindow(processId);
+    }
+    PostMessageW(hwnd, kMsgShowFromOtherInstance, 0, 0);
 }
 
 void showCompanionTrayMenu(HWND hwnd)

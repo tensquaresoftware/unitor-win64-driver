@@ -23,7 +23,7 @@ context:
 **Always:**
 - Win11 / Windows MIDI Services. Show four labeled facts together: session OK, session failed, Windows MIDI stuck, ports present.
 - Rescue without PowerShell: stop Bridge, then **one** `--start-session --midi-backend=wms` (no `--auto-session`, no `--dev-zadig`). Repair MIDI = one-shot midisrv restart behind UAC (cancel = honest fail). USB reminder is copy, not unplug automation.
-- Companion observes and requests recovery only — no virtual-port create/destroy, no Auto-Start register, no Windows service.
+- Companion observes and requests recovery only — no virtual-port create/destroy, no **Bridge** Auto-Start register (`UnitorMt4BridgeAutoStart`), no Windows service. Musician-owned **Start with Windows** may write a separate HKCU Run value `UnitorMt4Companion` with `--tray`.
 - MIDI enum bounded (~20 s). A running midisrv process is not health. One reset, then one Bridge start — no loops.
 - Win11 Setup ships the exe beside Bridge + Start Menu shortcut. Win11 EN+FR guides lead with the companion; reboot is last-resort. English in C++; no French in sources.
 
@@ -35,7 +35,7 @@ context:
 
 **Never:**
 - Excuse an unfixed session death, or treat `--auto-session` / hot-plug as the rescue.
-- Second Auto-Start task/Run key; companion-owned WMS ports; rewrite midisrv; kernel driver.
+- Second **Bridge** Auto-Start task/Run key; companion-owned WMS ports; rewrite midisrv; kernel driver.
 - Heavy JUCE; packaged Python community binary; Admin PowerShell as the only recovery path.
 - Aggressive Bridge relaunch loops; infinite MIDI enum wait; reboot as the primary Win11 recovery once the companion ships.
 
@@ -87,6 +87,7 @@ context:
 ## Spec Change Log
 
 - 2026-08-25: Presentation only (musician request). Compact window, equal button margins, Inputs/Outputs bullets, USB states connected/not seen/unknown, activity line **Companion:** in the same panel (no separate Ready bar), gray panel fill, Restart Bridge Session / Repair Windows MIDI Service. Notification-area icon; close hides the window (Exit from the icon menu). Frozen intent facts unchanged.
+- 2026-08-25: Musician request — **Start with Windows** (default on). Sign-in shows the notification-area icon only; Start Menu still opens the window. Separate HKCU Run `UnitorMt4Companion` + `--tray`; must not register Bridge Auto-Start. Frozen Bridge Auto-Start boundary unchanged.
 
 ## Design Notes
 

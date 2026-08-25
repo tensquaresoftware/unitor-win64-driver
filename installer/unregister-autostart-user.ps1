@@ -1,5 +1,6 @@
 # Unregister Auto-Start for the interactive user (Story 4.1 uninstall hygiene).
-# Clears Task Scheduler and HKCU Run via Bridge --unregister-auto-start.
+# Clears Task Scheduler and HKCU Run via Bridge --unregister-auto-start,
+# plus Unitor MT4 Companion logon (HKCU Run UnitorMt4Companion).
 #
 # Used by public-installer.iss [UninstallRun] (runascurrentuser) and by operators.
 # Writes ProgramData exit marker for elevated-uninstall verification (not LocalAppData).
@@ -33,6 +34,20 @@ function Write-UnregisterExitMarker
     Set-Content -LiteralPath $marker -Value "$Code" -Encoding ascii
 }
 
+function Unregister-CompanionLogon
+{
+    $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+    if (Test-Path -LiteralPath $runKey)
+    {
+        Remove-ItemProperty -LiteralPath $runKey -Name 'UnitorMt4Companion' -ErrorAction SilentlyContinue
+    }
+    $prefKey = 'HKCU:\Software\Ten Square Software\Unitor MT4 Companion'
+    if (Test-Path -LiteralPath $prefKey)
+    {
+        Remove-Item -LiteralPath $prefKey -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 if (Test-IsElevated)
 {
     Write-UnregisterExitMarker -Code 2
@@ -42,6 +57,8 @@ Run this script from a normal (non-Administrator) PowerShell so Task Scheduler /
 target the interactive user profile (AD-20 / Story 3.1), not the admin profile.
 "@
 }
+
+Unregister-CompanionLogon
 
 if (-not $BridgePath)
 {

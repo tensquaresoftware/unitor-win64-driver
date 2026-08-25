@@ -2,6 +2,7 @@
 
 #include "CompanionCopy.h"
 #include "CompanionDialogState.h"
+#include "CompanionLogon.h"
 #include "CompanionRecovery.h"
 #include "CompanionSnapshot.h"
 #include "CompanionTray.h"
@@ -132,6 +133,34 @@ void startRepair(HWND hwnd, CompanionDialogState& state)
     }).detach();
 }
 
+void syncLogonCheckbox(CompanionDialogState& state)
+{
+    if (state.startWithWindows == nullptr)
+    {
+        return;
+    }
+    const WPARAM check = companionLogonIsEnabled() ? BST_CHECKED : BST_UNCHECKED;
+    SendMessageW(state.startWithWindows, BM_SETCHECK, check, 0);
+}
+
+void onStartWithWindowsClicked(CompanionDialogState& state)
+{
+    if (state.startWithWindows == nullptr)
+    {
+        return;
+    }
+    const bool wanted =
+        SendMessageW(state.startWithWindows, BM_GETCHECK, 0, 0) == BST_CHECKED;
+    std::string error;
+    if (applyCompanionLogonWanted(wanted, error))
+    {
+        return;
+    }
+    const WPARAM revert = wanted ? BST_UNCHECKED : BST_CHECKED;
+    SendMessageW(state.startWithWindows, BM_SETCHECK, revert, 0);
+    setActivity(state, kCompanionActivityLogonFailed);
+}
+
 void onCommand(HWND hwnd, CompanionDialogState& state, int id)
 {
     if (id == kIdRestart)
@@ -142,6 +171,11 @@ void onCommand(HWND hwnd, CompanionDialogState& state, int id)
     if (id == kIdRepair)
     {
         startRepair(hwnd, state);
+        return;
+    }
+    if (id == kIdStartWithWindows)
+    {
+        onStartWithWindowsClicked(state);
         return;
     }
     if (id == kIdTrayOpen)
@@ -215,6 +249,18 @@ void drainQueuedHeapMessages(HWND hwnd)
     }
 }
 
+LRESULT colorLogonCheckbox(CompanionDialogState& state, WPARAM wParam, LPARAM lParam)
+{
+    if (reinterpret_cast<HWND>(lParam) != state.startWithWindows)
+    {
+        return 0;
+    }
+    const HDC hdc = reinterpret_cast<HDC>(wParam);
+    SetBkColor(hdc, GetSysColor(COLOR_WINDOW));
+    SetTextColor(hdc, GetSysColor(COLOR_WINDOWTEXT));
+    return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_WINDOW));
+}
+
 LRESULT colorFactsPanel(CompanionDialogState& state, WPARAM wParam, LPARAM lParam)
 {
     if (reinterpret_cast<HWND>(lParam) != state.facts || state.panelBrush == nullptr)
@@ -259,6 +305,11 @@ bool handlePostedJob(const CompanionDispatch& job)
     if (job.msg == kMsgTrayIcon)
     {
         onTrayIcon(hwnd, job.lParam);
+        return true;
+    }
+    if (job.msg == kMsgShowFromOtherInstance)
+    {
+        showCompanionWindowCentered(hwnd);
         return true;
     }
     return false;
@@ -310,8 +361,13 @@ LRESULT dispatchCompanionMessage(const CompanionDispatch& job)
         drawCompanionFactsPanel(*job.state, *reinterpret_cast<DRAWITEMSTRUCT*>(job.lParam));
         return TRUE;
     }
-    if (job.msg == WM_CTLCOLORSTATIC)
+    if (job.msg == WM_CTLCOLORSTATIC || job.msg == WM_CTLCOLORBTN)
     {
+        const LRESULT logon = colorLogonCheckbox(*job.state, job.wParam, job.lParam);
+        if (logon != 0)
+        {
+            return logon;
+        }
         const LRESULT brush = colorFactsPanel(*job.state, job.wParam, job.lParam);
         if (brush != 0)
         {
@@ -322,16 +378,25 @@ LRESULT dispatchCompanionMessage(const CompanionDispatch& job)
 }
 } // namespace
 
+void initializeCompanionWindow(HWND hwnd, HINSTANCE instance)
+{
+    auto* created = new CompanionDialogState();
+    SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(created));
+    layoutCompanionControls(hwnd, *created, instance);
+    std::string logonError;
+    syncCompanionLogonRegistration(logonError);
+    syncLogonCheckbox(*created);
+    sizeCompanionToContent(hwnd, *created);
+    created->trayAdded = addCompanionTrayIcon(hwnd);
+    startRefresh(hwnd, *created);
+}
+
 LRESULT CALLBACK companionWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     if (msg == WM_CREATE)
     {
         auto* create = reinterpret_cast<CREATESTRUCTW*>(lParam);
-        auto* created = new CompanionDialogState();
-        SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(created));
-        layoutCompanionControls(hwnd, *created, create->hInstance);
-        created->trayAdded = addCompanionTrayIcon(hwnd);
-        startRefresh(hwnd, *created);
+        initializeCompanionWindow(hwnd, create->hInstance);
         return 0;
     }
     auto* state = reinterpret_cast<CompanionDialogState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));

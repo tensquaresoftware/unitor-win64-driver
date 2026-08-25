@@ -1,7 +1,9 @@
 #include "CompanionDialog.h"
+#include "CompanionLogon.h"
 #include "CompanionMidiEnum.h"
 #include "CompanionMidisrv.h"
 #include "CompanionRecovery.h"
+#include "CompanionTray.h"
 #include "CompanionWinUtil.h"
 
 #include <commctrl.h>
@@ -92,6 +94,61 @@ HWND createCompanionWindow(HINSTANCE instance, HWND owner)
         instance,
         nullptr);
 }
+
+enum class CompanionMutexClaim
+{
+    Owned,
+    AlreadyRunning,
+    Failed
+};
+
+HANDLE gCompanionGuiMutex = nullptr;
+
+void releaseCompanionGuiMutex()
+{
+    if (gCompanionGuiMutex == nullptr)
+    {
+        return;
+    }
+    CloseHandle(gCompanionGuiMutex);
+    gCompanionGuiMutex = nullptr;
+}
+
+CompanionMutexClaim claimCompanionGuiMutex()
+{
+    gCompanionGuiMutex = CreateMutexW(nullptr, TRUE, kCompanionMutexName);
+    if (gCompanionGuiMutex == nullptr)
+    {
+        return CompanionMutexClaim::Failed;
+    }
+    if (GetLastError() == ERROR_ALREADY_EXISTS)
+    {
+        releaseCompanionGuiMutex();
+        return CompanionMutexClaim::AlreadyRunning;
+    }
+    return CompanionMutexClaim::Owned;
+}
+
+int runCompanionGuiOrForward(HINSTANCE instance, int showCmd)
+{
+    const bool tray = commandHasFlag(GetCommandLineW(), kCompanionTrayFlag);
+    const CompanionMutexClaim claim = claimCompanionGuiMutex();
+    if (claim == CompanionMutexClaim::Failed)
+    {
+        return 1;
+    }
+    if (claim == CompanionMutexClaim::AlreadyRunning)
+    {
+        if (!tray)
+        {
+            showExistingCompanionWindow();
+        }
+        return 0;
+    }
+    const int code = runCompanionWindow(instance, tray ? SW_HIDE : showCmd);
+    releaseCompanionGuiMutex();
+    return code;
+}
 } // namespace
 
 int runCompanionWindow(HINSTANCE instance, int showCmd)
@@ -131,5 +188,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR /*cmdLine*/, int showCm
     {
         return runEnumMidiNamesCommand();
     }
-    return runCompanionWindow(instance, showCmd);
+    if (commandHasFlag(command, kCompanionRegisterLogonFlag))
+    {
+        return runCompanionLogonRegisterCommand();
+    }
+    if (commandHasFlag(command, kCompanionUnregisterLogonFlag))
+    {
+        return runCompanionLogonUnregisterCommand();
+    }
+    return runCompanionGuiOrForward(instance, showCmd);
 }
