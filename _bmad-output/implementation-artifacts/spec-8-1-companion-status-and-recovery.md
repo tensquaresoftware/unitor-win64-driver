@@ -86,6 +86,8 @@ context:
 
 ## Spec Change Log
 
+- 2026-08-25: Presentation only (musician request). Compact window, equal button margins, Inputs/Outputs bullets, USB states connected/not seen/unknown, activity line **Companion:** in the same panel (no separate Ready bar), gray panel fill, Restart Bridge Session / Repair Windows MIDI Service. Notification-area icon; close hides the window (Exit from the icon menu). Frozen intent facts unchanged.
+
 ## Design Notes
 
 Small **window** (not tray V1): four status lines + Restart session / Repair Windows MIDI / USB reminder. Native C++17 Win32, same toolchain as Bridge — not JUCE, not Python.

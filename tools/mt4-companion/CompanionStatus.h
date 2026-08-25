@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <vector>
+
 struct CompanionProbeSnapshot
 {
     bool bridgeProcessRunning = false;
@@ -7,6 +10,9 @@ struct CompanionProbeSnapshot
     bool midiEnumCompleted = false;
     bool mt4InNeedleFound = false;
     bool mt4OutNeedleFound = false;
+    std::vector<std::string> mt4PortNames;
+    std::vector<std::string> mt4InNames;
+    std::vector<std::string> mt4OutNames;
 };
 
 struct CompanionStatusFacts

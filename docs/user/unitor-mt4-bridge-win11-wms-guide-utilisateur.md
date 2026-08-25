@@ -224,15 +224,15 @@ Envoyez d’abord des notes ou des contrôleurs pour le **Computer Mode**, puis 
 
 # Rétablir le MIDI quand il est coincé
 
-Si le MIDI semble bloqué après un arrêt du Bridge ou une fermeture malpropre, commencez par **Unitor MT4 Companion** dans le menu Démarrer (à côté de **Unitor MT4 Bridge**). Les libellés de la fenêtre (états et boutons) sont en anglais : session OK, session failed, Windows MIDI stuck, ports present.
+Si le MIDI semble bloqué après un arrêt du Bridge ou une fermeture malpropre, commencez par **Unitor MT4 Companion** dans le menu Démarrer (à côté de **Unitor MT4 Bridge**). Une petite fenêtre s’ouvre, et une icône reste près de l’horloge (zone de notification). Fermer la fenêtre la masque là ; clic droit sur l’icône → **Exit** pour quitter. Les libellés (états et boutons) sont en anglais : Bridge session (OK / Failed / Incomplete), Windows MIDI Services (OK / Not responding), les entrées et sorties MIDI MT4, MT4 USB, et une ligne **Companion:** pour ce qu’il est en train de faire.
 
 Rétablissez **sans** PowerShell et **sans** terminal Administrateur :
 
 1. Fermez le DAW (et les autres apps MIDI) si vous allez réparer Windows MIDI.
 2. Ouvrez **Unitor MT4 Companion**.
-3. Utilisez **Restart session** pour arrêter le Bridge, puis lancer **une** session Windows MIDI Services.
-4. Si Windows MIDI est coincé, utilisez **Repair Windows MIDI**. Windows peut demander une autorisation. Si vous refusez, la réparation ne part pas et le companion reste sans droits Administrateur.
-5. Si le câble USB de la MT4 est en cause, utilisez **USB reminder** : débranchez et rebranchez la MT4, puis faites un rescan MIDI dans le DAW. Ce n’est pas un redémarrage du PC.
+3. Utilisez **Restart Bridge Session** pour arrêter le Bridge, puis lancer **une** session Windows MIDI Services.
+4. Si Windows MIDI est coincé, utilisez **Repair Windows MIDI Service**. Windows peut demander une autorisation. Si vous refusez, la réparation ne part pas et le companion reste sans droits Administrateur.
+5. Si le companion indique que le câble USB de la MT4 n’est pas vu, débranchez et rebranchez la MT4, puis faites un rescan MIDI dans le DAW. Ce n’est pas un redémarrage du PC.
 
 **Dernier recours :** redémarrez le PC seulement si le companion n’y arrive pas. Après connexion, lancez **Unitor MT4 Bridge** **une fois** (ou laissez le démarrage automatique), puis rouvrez le DAW.
 
@@ -240,10 +240,10 @@ Rétablissez **sans** PowerShell et **sans** terminal Administrateur :
 
 1. Débranchez : les ports de cette interface disparaissent.
 2. Rebranchez : le Bridge recrée les ports.
-3. Au besoin, rescan MIDI, ou **Unitor MT4 Companion** → **Restart session**, puis rescan.
-4. **USB reminder** dans le companion répète ce message débranchement / rebranchement + rescan dans le DAW.
+3. Au besoin, rescan MIDI, ou **Unitor MT4 Companion** → **Restart Bridge Session**, puis rescan.
+4. Quand le câble manque, le companion affiche ce message débranchement / rebranchement + rescan dans la fenêtre.
 
-**OK :** rescan dans le logiciel et/ou redémarrage supervisé du Bridge (y compris **Restart session** dans le companion).  
+**OK :** rescan dans le logiciel et/ou redémarrage supervisé du Bridge (y compris **Restart Bridge Session** dans le companion).  
 **Pas** le correctif de débranchement : un redémarrage Windows (le reboot reste le dernier recours dans [Rétablir le MIDI quand il est coincé](#rétablir-le-midi-quand-il-est-coincé)).
 
 # Savoir ce qui marche et ce qui ne marche pas

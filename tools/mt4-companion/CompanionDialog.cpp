@@ -1,11 +1,14 @@
 #include "CompanionDialog.h"
 
+#include "CompanionCopy.h"
+#include "CompanionDialogState.h"
 #include "CompanionRecovery.h"
 #include "CompanionSnapshot.h"
+#include "CompanionTray.h"
 #include "CompanionWin32Host.h"
 #include "CompanionWinUtil.h"
 
-#include <commctrl.h>
+#include <shellapi.h>
 #include <string>
 #include <thread>
 
@@ -14,121 +17,54 @@ namespace
 const UINT kMsgSnapshotReady = WM_APP + 1;
 const UINT kMsgActionDone = WM_APP + 2;
 const UINT kMsgClearBusy = WM_APP + 3;
-const int kWindowWidth = kCompanionWindowWidth;
-const int kWindowHeight = kCompanionWindowHeight;
-const int kMargin = 16;
-const int kLineHeight = 26;
-const int kButtonWidth = 140;
-const int kButtonHeight = 28;
-const int kIdSessionOk = 101;
-const int kIdSessionFailed = 102;
-const int kIdMidiStuck = 103;
-const int kIdPortsPresent = 104;
-const int kIdRestart = 201;
-const int kIdRepair = 202;
-const int kIdUsb = 203;
-const int kIdStatus = 204;
-
-struct CompanionDialogState
-{
-    HWND sessionOk = nullptr;
-    HWND sessionFailed = nullptr;
-    HWND midiStuck = nullptr;
-    HWND portsPresent = nullptr;
-    HWND restart = nullptr;
-    HWND repair = nullptr;
-    HWND usb = nullptr;
-    HWND status = nullptr;
-    bool busy = false;
-};
 
 struct CompanionActionNotice
 {
     std::wstring status;
     bool success = false;
-    bool showUsbReminder = false;
 };
 
-HWND createLabel(HWND parent, int id, int y, HINSTANCE instance)
+void paintFacts(CompanionDialogState& state)
 {
-    return CreateWindowExW(
-        0,
-        L"STATIC",
-        L"",
-        WS_CHILD | WS_VISIBLE,
-        kMargin,
-        y,
-        kWindowWidth - kMargin * 2,
-        kLineHeight,
-        parent,
-        reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
-        instance,
-        nullptr);
+    if (state.facts == nullptr || state.uiFont == nullptr)
+    {
+        return;
+    }
+    HWND hwnd = GetParent(state.facts);
+    if (hwnd != nullptr)
+    {
+        sizeCompanionToContent(hwnd, state);
+    }
+    InvalidateRect(state.facts, nullptr, TRUE);
+    if (state.note != nullptr)
+    {
+        InvalidateRect(state.note, nullptr, TRUE);
+    }
 }
 
-struct CompanionButtonSpec
+void setActivity(CompanionDialogState& state, const char* detail)
 {
-    HWND parent = nullptr;
-    int id = 0;
-    int x = 0;
-    const wchar_t* title = nullptr;
-    HINSTANCE instance = nullptr;
-};
-
-HWND createButton(const CompanionButtonSpec& spec)
-{
-    const int y = kWindowHeight - 88;
-    return CreateWindowExW(
-        0,
-        L"BUTTON",
-        spec.title,
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-        spec.x,
-        y,
-        kButtonWidth,
-        kButtonHeight,
-        spec.parent,
-        reinterpret_cast<HMENU>(static_cast<INT_PTR>(spec.id)),
-        spec.instance,
-        nullptr);
-}
-
-void setLabel(HWND hwnd, const wchar_t* name, bool on)
-{
-    std::wstring text = name;
-    text += on ? L": Yes" : L": No";
-    SetWindowTextW(hwnd, text.c_str());
-}
-
-void setStatus(HWND hwnd, const wchar_t* text)
-{
-    SetWindowTextW(hwnd, text);
+    state.activity = utf8ToWide(formatCompanionActivity(detail));
+    state.noteBody = utf8ToWide(formatCompanionNote(state.lastFacts, state.lastUsb, detail));
+    paintFacts(state);
 }
 
 void applyFactsToUi(CompanionDialogState& state, const CompanionLiveSnapshot& live)
 {
-    setLabel(state.sessionOk, L"Session OK", live.facts.sessionOk);
-    setLabel(state.sessionFailed, L"Session failed", live.facts.sessionFailed);
-    setLabel(state.midiStuck, L"Windows MIDI stuck", live.facts.windowsMidiStuck);
-    setLabel(state.portsPresent, L"Ports present", live.facts.portsPresent);
+    state.lastFacts = live.facts;
+    state.lastUsb = live.usb;
+    state.factsBody = utf8ToWide(formatCompanionFactsBlock(live.facts, live.probe, live.usb));
     EnableWindow(state.restart, companionRestartEnabled(live.facts) ? TRUE : FALSE);
     EnableWindow(state.repair, companionRepairEnabled(live.facts) ? TRUE : FALSE);
-    EnableWindow(state.usb, TRUE);
-    if (usbReminderShouldLead(live.usb))
-    {
-        setStatus(state.status, utf8ToWide(kUsbReminderText).c_str());
-        return;
-    }
-    setStatus(state.status, L"Ready.");
+    setActivity(state, kCompanionActivityReady);
 }
 
-void setBusy(CompanionDialogState& state, bool busy, const wchar_t* status)
+void setBusy(CompanionDialogState& state, bool busy, const char* detail)
 {
     state.busy = busy;
     EnableWindow(state.restart, busy ? FALSE : TRUE);
     EnableWindow(state.repair, busy ? FALSE : TRUE);
-    EnableWindow(state.usb, busy ? FALSE : TRUE);
-    setStatus(state.status, status);
+    setActivity(state, detail);
 }
 
 void postSnapshot(HWND hwnd, const CompanionLiveSnapshot& live)
@@ -141,12 +77,11 @@ void postSnapshot(HWND hwnd, const CompanionLiveSnapshot& live)
     }
 }
 
-void postActionNotice(HWND hwnd, const std::string& utf8, bool success, bool showUsb)
+void postActionNotice(HWND hwnd, const std::string& utf8, bool success)
 {
     auto* heap = new CompanionActionNotice;
     heap->status = utf8ToWide(utf8);
     heap->success = success;
-    heap->showUsbReminder = showUsb;
     if (PostMessageW(hwnd, kMsgActionDone, 0, reinterpret_cast<LPARAM>(heap)) == 0)
     {
         delete heap;
@@ -160,7 +95,7 @@ void startRefresh(HWND hwnd, CompanionDialogState& state)
     {
         return;
     }
-    setBusy(state, true, L"Checking session and MIDI...");
+    setBusy(state, true, kCompanionActivityChecking);
     std::thread([hwnd]() {
         postSnapshot(hwnd, collectCompanionLiveSnapshot());
     }).detach();
@@ -172,16 +107,12 @@ void startRestart(HWND hwnd, CompanionDialogState& state)
     {
         return;
     }
-    setBusy(state, true, L"Restarting the Bridge session...");
+    setBusy(state, true, kCompanionActivityRestarting);
     std::thread([hwnd]() {
         Win32CompanionSessionHost host;
         std::string error;
         const bool ok = restartBridgeOnce(host, error);
-        postActionNotice(
-            hwnd,
-            companionPostedActionText(ok, error, kRestartSuccessMessage),
-            ok,
-            false);
+        postActionNotice(hwnd, companionPostedActionText(ok, error, kRestartSuccessMessage), ok);
     }).detach();
 }
 
@@ -191,56 +122,14 @@ void startRepair(HWND hwnd, CompanionDialogState& state)
     {
         return;
     }
-    setBusy(state, true, L"Repairing Windows MIDI...");
+    setBusy(state, true, kCompanionActivityRepairing);
     std::thread([hwnd]() {
         Win32CompanionMidiRepair repair;
         std::string error;
         const CompanionRepairOutcome outcome = repairWindowsMidiOnce(repair, error);
         const bool ok = outcome == CompanionRepairOutcome::Succeeded;
-        postActionNotice(
-            hwnd,
-            companionPostedActionText(ok, error, kRepairSuccessMessage),
-            ok,
-            false);
+        postActionNotice(hwnd, companionPostedActionText(ok, error, kRepairSuccessMessage), ok);
     }).detach();
-}
-
-void showUsbReminder(HWND hwnd)
-{
-    MessageBoxW(hwnd, utf8ToWide(kUsbReminderText).c_str(), utf8ToWide(kCompanionProductName).c_str(), MB_OK | MB_ICONINFORMATION);
-}
-
-void layoutControls(HWND hwnd, CompanionDialogState& state, HINSTANCE instance)
-{
-    int y = kMargin;
-    state.sessionOk = createLabel(hwnd, kIdSessionOk, y, instance);
-    y += kLineHeight;
-    state.sessionFailed = createLabel(hwnd, kIdSessionFailed, y, instance);
-    y += kLineHeight;
-    state.midiStuck = createLabel(hwnd, kIdMidiStuck, y, instance);
-    y += kLineHeight;
-    state.portsPresent = createLabel(hwnd, kIdPortsPresent, y, instance);
-    CompanionButtonSpec restartSpec{hwnd, kIdRestart, kMargin, L"Restart session", instance};
-    CompanionButtonSpec repairSpec{
-        hwnd, kIdRepair, kMargin + kButtonWidth + 8, L"Repair Windows MIDI", instance};
-    CompanionButtonSpec usbSpec{
-        hwnd, kIdUsb, kMargin + (kButtonWidth + 8) * 2, L"USB reminder", instance};
-    state.restart = createButton(restartSpec);
-    state.repair = createButton(repairSpec);
-    state.usb = createButton(usbSpec);
-    state.status = CreateWindowExW(
-        0,
-        L"STATIC",
-        L"",
-        WS_CHILD | WS_VISIBLE,
-        kMargin,
-        kWindowHeight - 52,
-        kWindowWidth - kMargin * 2,
-        36,
-        hwnd,
-        reinterpret_cast<HMENU>(static_cast<INT_PTR>(kIdStatus)),
-        instance,
-        nullptr);
 }
 
 void onCommand(HWND hwnd, CompanionDialogState& state, int id)
@@ -255,9 +144,14 @@ void onCommand(HWND hwnd, CompanionDialogState& state, int id)
         startRepair(hwnd, state);
         return;
     }
-    if (id == kIdUsb)
+    if (id == kIdTrayOpen)
     {
-        showUsbReminder(hwnd);
+        showCompanionWindowCentered(hwnd);
+        return;
+    }
+    if (id == kIdTrayExit)
+    {
+        DestroyWindow(hwnd);
     }
 }
 
@@ -266,7 +160,6 @@ void leaveBusy(CompanionDialogState& state)
     state.busy = false;
     EnableWindow(state.restart, TRUE);
     EnableWindow(state.repair, TRUE);
-    EnableWindow(state.usb, TRUE);
 }
 
 void onSnapshotReady(HWND hwnd, CompanionDialogState& state, LPARAM lParam)
@@ -281,18 +174,28 @@ void onSnapshotReady(HWND hwnd, CompanionDialogState& state, LPARAM lParam)
 void onActionDone(HWND hwnd, CompanionDialogState& state, LPARAM lParam)
 {
     auto* notice = reinterpret_cast<CompanionActionNotice*>(lParam);
-    const std::wstring status = notice->status;
+    const std::string utf8 = wideToUtf8(notice->status);
     const bool refresh = companionShouldRefreshAfterAction(notice->success);
-    if (notice->showUsbReminder)
-    {
-        showUsbReminder(hwnd);
-    }
     delete notice;
     leaveBusy(state);
-    SetWindowTextW(state.status, status.c_str());
+    setActivity(state, utf8.c_str());
     if (refresh)
     {
         startRefresh(hwnd, state);
+    }
+}
+
+void onTrayIcon(HWND hwnd, LPARAM lParam)
+{
+    const UINT notify = LOWORD(lParam);
+    if (notify == NIN_SELECT || notify == NIN_KEYSELECT || notify == WM_LBUTTONUP)
+    {
+        showCompanionWindowCentered(hwnd);
+        return;
+    }
+    if (notify == WM_CONTEXTMENU || notify == WM_RBUTTONUP)
+    {
+        showCompanionTrayMenu(hwnd);
     }
 }
 
@@ -312,6 +215,18 @@ void drainQueuedHeapMessages(HWND hwnd)
     }
 }
 
+LRESULT colorFactsPanel(CompanionDialogState& state, WPARAM wParam, LPARAM lParam)
+{
+    if (reinterpret_cast<HWND>(lParam) != state.facts || state.panelBrush == nullptr)
+    {
+        return 0;
+    }
+    const HDC hdc = reinterpret_cast<HDC>(wParam);
+    SetBkColor(hdc, companionPanelColor());
+    SetTextColor(hdc, RGB(32, 32, 32));
+    return reinterpret_cast<LRESULT>(state.panelBrush);
+}
+
 struct CompanionDispatch
 {
     HWND hwnd = nullptr;
@@ -321,40 +236,89 @@ struct CompanionDispatch
     LPARAM lParam = 0;
 };
 
-LRESULT dispatchCompanionMessage(const CompanionDispatch& job)
+bool handlePostedJob(const CompanionDispatch& job)
+{
+    HWND hwnd = job.hwnd;
+    CompanionDialogState& state = *job.state;
+    if (job.msg == kMsgSnapshotReady)
+    {
+        onSnapshotReady(hwnd, state, job.lParam);
+        return true;
+    }
+    if (job.msg == kMsgActionDone)
+    {
+        onActionDone(hwnd, state, job.lParam);
+        return true;
+    }
+    if (job.msg == kMsgClearBusy)
+    {
+        leaveBusy(state);
+        setActivity(state, kCompanionActivityUpdateFailed);
+        return true;
+    }
+    if (job.msg == kMsgTrayIcon)
+    {
+        onTrayIcon(hwnd, job.lParam);
+        return true;
+    }
+    return false;
+}
+
+bool handleWindowJob(const CompanionDispatch& job)
 {
     HWND hwnd = job.hwnd;
     CompanionDialogState& state = *job.state;
     if (job.msg == WM_COMMAND)
     {
         onCommand(hwnd, state, LOWORD(job.wParam));
-        return 0;
+        return true;
     }
-    if (job.msg == kMsgSnapshotReady)
+    if (job.msg == WM_CLOSE)
     {
-        onSnapshotReady(hwnd, state, job.lParam);
-        return 0;
-    }
-    if (job.msg == kMsgActionDone)
-    {
-        onActionDone(hwnd, state, job.lParam);
-        return 0;
-    }
-    if (job.msg == kMsgClearBusy)
-    {
-        leaveBusy(state);
-        setStatus(state.status, L"Could not update the window.");
-        return 0;
+        ShowWindow(hwnd, SW_HIDE);
+        return true;
     }
     if (job.msg == WM_DESTROY)
     {
         drainQueuedHeapMessages(hwnd);
+        if (state.trayAdded)
+        {
+            removeCompanionTrayIcon(hwnd);
+        }
+        destroyCompanionDialogChrome(state);
+        HWND owner = GetWindow(hwnd, GW_OWNER);
         delete job.state;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+        if (owner != nullptr)
+        {
+            DestroyWindow(owner);
+        }
         PostQuitMessage(0);
+        return true;
+    }
+    return false;
+}
+
+LRESULT dispatchCompanionMessage(const CompanionDispatch& job)
+{
+    if (handlePostedJob(job) || handleWindowJob(job))
+    {
         return 0;
     }
-    return DefWindowProcW(hwnd, job.msg, job.wParam, job.lParam);
+    if (job.msg == WM_DRAWITEM)
+    {
+        drawCompanionFactsPanel(*job.state, *reinterpret_cast<DRAWITEMSTRUCT*>(job.lParam));
+        return TRUE;
+    }
+    if (job.msg == WM_CTLCOLORSTATIC)
+    {
+        const LRESULT brush = colorFactsPanel(*job.state, job.wParam, job.lParam);
+        if (brush != 0)
+        {
+            return brush;
+        }
+    }
+    return DefWindowProcW(job.hwnd, job.msg, job.wParam, job.lParam);
 }
 } // namespace
 
@@ -365,7 +329,8 @@ LRESULT CALLBACK companionWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPa
         auto* create = reinterpret_cast<CREATESTRUCTW*>(lParam);
         auto* created = new CompanionDialogState();
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(created));
-        layoutControls(hwnd, *created, create->hInstance);
+        layoutCompanionControls(hwnd, *created, create->hInstance);
+        created->trayAdded = addCompanionTrayIcon(hwnd);
         startRefresh(hwnd, *created);
         return 0;
     }

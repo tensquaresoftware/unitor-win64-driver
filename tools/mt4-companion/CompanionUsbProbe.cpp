@@ -8,7 +8,7 @@ CompanionUsbFact probeUsbViaSiblingBridge(bool bridgeRunning)
     if (bridgeRunning)
     {
         usb.present = true;
-        usb.probed = false;
+        usb.probed = true;
         return usb;
     }
     std::wstring bridge;

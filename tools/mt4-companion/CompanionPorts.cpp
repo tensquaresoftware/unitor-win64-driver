@@ -45,15 +45,26 @@ void applyPortNamesToSnapshot(
 {
     snapshot.mt4InNeedleFound = false;
     snapshot.mt4OutNeedleFound = false;
+    snapshot.mt4PortNames.clear();
+    snapshot.mt4InNames.clear();
+    snapshot.mt4OutNames.clear();
     for (const std::string& name : names)
     {
-        if (nameHasMt4InNeedle(name))
+        const bool hasIn = nameHasMt4InNeedle(name);
+        const bool hasOut = nameHasMt4OutNeedle(name);
+        if (hasIn)
         {
             snapshot.mt4InNeedleFound = true;
+            snapshot.mt4InNames.push_back(name);
         }
-        if (nameHasMt4OutNeedle(name))
+        if (hasOut)
         {
             snapshot.mt4OutNeedleFound = true;
+            snapshot.mt4OutNames.push_back(name);
+        }
+        if (hasIn || hasOut)
+        {
+            snapshot.mt4PortNames.push_back(name);
         }
     }
 }
@@ -86,6 +97,9 @@ void applyMidiEnumOutcome(
     snapshot.midiEnumCompleted = !timedOut;
     snapshot.mt4InNeedleFound = false;
     snapshot.mt4OutNeedleFound = false;
+    snapshot.mt4PortNames.clear();
+    snapshot.mt4InNames.clear();
+    snapshot.mt4OutNames.clear();
     if (timedOut)
     {
         return;

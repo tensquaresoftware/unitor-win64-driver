@@ -19,6 +19,7 @@ configure_file(
 add_executable(Mt4Companion WIN32
     CompanionMain.cpp
     CompanionStatus.cpp
+    CompanionCopy.cpp
     CompanionPorts.cpp
     CompanionRecovery.cpp
     CompanionWinUtil.cpp
@@ -30,6 +31,8 @@ add_executable(Mt4Companion WIN32
     CompanionSnapshot.cpp
     CompanionWin32Host.cpp
     CompanionDialog.cpp
+    CompanionDialogLayout.cpp
+    CompanionTray.cpp
     "${UNITOR_COMPANION_GEN}/Mt4Companion.rc"
     "${UNITOR_COMPANION_GEN}/Mt4Companion.manifest"
 )
@@ -47,6 +50,7 @@ target_link_libraries(Mt4Companion PRIVATE
     advapi32
     shell32
     user32
+    gdi32
     comctl32
 )
 
@@ -66,6 +70,7 @@ add_executable(Mt4CompanionTests
     CompanionStatusTests.cpp
     CompanionRecoveryTests.cpp
     CompanionStatus.cpp
+    CompanionCopy.cpp
     CompanionPorts.cpp
     CompanionRecovery.cpp
 )

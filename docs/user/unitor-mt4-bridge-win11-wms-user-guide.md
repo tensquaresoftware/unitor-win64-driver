@@ -224,15 +224,15 @@ Send controllers or notes first for **Computer Mode**, then retry SysEx.
 
 # Recover when MIDI is stuck
 
-If MIDI looks stuck after you stop the Bridge or after a messy quit, start with **Unitor MT4 Companion** from the Start menu (next to **Unitor MT4 Bridge**). It shows four facts together: session OK, session failed, Windows MIDI stuck, and ports present.
+If MIDI looks stuck after you stop the Bridge or after a messy quit, start with **Unitor MT4 Companion** from the Start menu (next to **Unitor MT4 Bridge**). It opens a small window and sits as an icon next to the clock (notification area). Closing the window hides it there; right-click the icon → **Exit** to quit. The window shows Bridge session (OK / Failed / Incomplete), Windows MIDI Services (OK / Not responding), MT4 MIDI inputs and outputs, MT4 USB, and a **Companion:** line for what it is doing.
 
 Recover **without** PowerShell and **without** an Administrator terminal:
 
 1. Close your DAW (and other MIDI apps) if you are about to repair Windows MIDI.
 2. Open **Unitor MT4 Companion**.
-3. Use **Restart session** to stop the Bridge, then start **one** Windows MIDI Services session.
-4. If Windows MIDI is stuck, use **Repair Windows MIDI**. Windows may ask for permission. If you cancel, repair does not run and the companion stays without Administrator rights.
-5. If the MT4 cable is the problem, use **USB reminder**: unplug and replug the MT4, then rescan MIDI in your DAW. That is not a reboot.
+3. Use **Restart Bridge Session** to stop the Bridge, then start **one** Windows MIDI Services session.
+4. If Windows MIDI is stuck, use **Repair Windows MIDI Service**. Windows may ask for permission. If you cancel, repair does not run and the companion stays without Administrator rights.
+5. If the companion says the MT4 USB cable is not seen, unplug and replug the MT4, then rescan MIDI in your DAW. That is not a reboot.
 
 **Last resort:** reboot the PC only if the companion cannot recover. After sign-in, launch **Unitor MT4 Bridge** **once** (or rely on automatic start), then open the DAW.
 
@@ -240,10 +240,10 @@ Recover **without** PowerShell and **without** an Administrator terminal:
 
 1. Unplug: that interface’s ports disappear.
 2. Plug back in: the Bridge recreates the ports.
-3. If needed, rescan MIDI in your software, or use **Unitor MT4 Companion** → **Restart session**, then rescan.
-4. **USB reminder** in the companion repeats that unplug/replug + DAW rescan message.
+3. If needed, rescan MIDI in your software, or use **Unitor MT4 Companion** → **Restart Bridge Session**, then rescan.
+4. When the cable is missing, the companion shows that unplug/replug + DAW rescan message in the window.
 
-**OK recovery:** host MIDI rescan and/or a supervised Bridge restart (including **Restart session** in the companion).  
+**OK recovery:** host MIDI rescan and/or a supervised Bridge restart (including **Restart Bridge Session** in the companion).  
 **Not the unplug/replug fix:** a full Windows reboot (reboot stays last-resort in [Recover when MIDI is stuck](#recover-when-midi-is-stuck)).
 
 # Know what works and what does not
