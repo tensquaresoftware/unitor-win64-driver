@@ -14,7 +14,9 @@ enum class CompanionSessionDisplay
 
 CompanionSessionDisplay companionSessionDisplay(const CompanionStatusFacts& facts);
 std::string formatBridgeSessionLabel(const CompanionStatusFacts& facts);
-std::string formatWindowsMidiServicesLabel(const CompanionStatusFacts& facts);
+std::string formatWindowsMidiServicesLabel(
+    const CompanionStatusFacts& facts,
+    const CompanionProbeSnapshot& snapshot);
 std::string formatMidiPortsLabel(const CompanionProbeSnapshot& snapshot);
 std::string formatUsbCableLabel(const CompanionUsbFact& usb);
 std::string formatCompanionFactsBlock(
@@ -26,6 +28,7 @@ std::string formatCompanionNote(
     const CompanionStatusFacts& facts,
     const CompanionUsbFact& usb,
     const char* activityDetail);
+const char* companionActivityAfterSnapshot(bool logonSyncFailed, const char* preservedUtf8);
 
 inline constexpr const char* kCompanionActivityReady = "Ready";
 inline constexpr const char* kCompanionActivityChecking = "Checking session and MIDI...";

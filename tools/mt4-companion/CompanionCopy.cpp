@@ -10,6 +10,7 @@ const char kSessionFailedText[] = "Bridge session: Failed";
 const char kSessionIncompleteText[] = "Bridge session: Incomplete";
 const char kMidiOkText[] = "Windows MIDI Services: OK";
 const char kMidiNotRespondingText[] = "Windows MIDI Services: Not responding";
+const char kMidiUnknownText[] = "Windows MIDI Services: Unknown";
 const char kPortsHeader[] = "MIDI ports present:";
 const char kInputsPrefix[] = "\xE2\x96\xB8 Inputs: ";
 const char kOutputsPrefix[] = "\xE2\x96\xB8 Outputs: ";
@@ -61,7 +62,9 @@ const char kNoteRepairCancelled[] =
     "Repair did not run. You can try Repair Windows MIDI Service again.";
 const char kNoteRepairFailed[] =
     "Try Repair Windows MIDI Service again. A Windows reboot is last resort.";
-const char kNoteUpdateFailed[] = "Close Unitor MT4 Companion and open it again.";
+const char kNoteUpdateFailed[] =
+    "Use Exit on the notification-area icon, then open Unitor MT4 Companion again.";
+const char kNoteLogonFailed[] = "Start with Windows was not saved. Try the checkbox again.";
 
 std::string withNotePrefix(const char* body)
 {
@@ -92,13 +95,13 @@ std::string formatHealthNote(const CompanionStatusFacts& facts, const CompanionU
     {
         return withNotePrefix(kNoteUsbMissing);
     }
-    if (!usb.present && !usb.probed)
-    {
-        return withNotePrefix(kNoteUsbUnknown);
-    }
     if (facts.sessionFailed)
     {
         return withNotePrefix(kNoteSessionFailed);
+    }
+    if (!usb.present && !usb.probed)
+    {
+        return withNotePrefix(kNoteUsbUnknown);
     }
     if (!facts.portsPresent)
     {
@@ -128,6 +131,10 @@ std::string formatErrorNote(const char* detail)
     if (activityIs(detail, kCompanionActivityUpdateFailed))
     {
         return withNotePrefix(kNoteUpdateFailed);
+    }
+    if (activityIs(detail, kCompanionActivityLogonFailed))
+    {
+        return withNotePrefix(kNoteLogonFailed);
     }
     return {};
 }
@@ -161,11 +168,17 @@ std::string formatBridgeSessionLabel(const CompanionStatusFacts& facts)
     }
 }
 
-std::string formatWindowsMidiServicesLabel(const CompanionStatusFacts& facts)
+std::string formatWindowsMidiServicesLabel(
+    const CompanionStatusFacts& facts,
+    const CompanionProbeSnapshot& snapshot)
 {
     if (facts.windowsMidiStuck)
     {
         return kMidiNotRespondingText;
+    }
+    if (!snapshot.midiEnumCompleted)
+    {
+        return kMidiUnknownText;
     }
     return kMidiOkText;
 }
@@ -201,12 +214,16 @@ std::string formatCompanionFactsBlock(
     const CompanionProbeSnapshot& probe,
     const CompanionUsbFact& usb)
 {
-    return formatWindowsMidiServicesLabel(facts) + "\r\n" + formatBridgeSessionLabel(facts) + "\r\n"
+    return formatWindowsMidiServicesLabel(facts, probe) + "\r\n" + formatBridgeSessionLabel(facts) + "\r\n"
         + formatUsbCableLabel(usb) + "\r\n" + formatMidiPortsLabel(probe);
 }
 
 std::string formatCompanionActivity(const char* detail)
 {
+    if (detail == nullptr)
+    {
+        return kActivityPrefix;
+    }
     return std::string(kActivityPrefix) + detail;
 }
 
@@ -225,4 +242,17 @@ std::string formatCompanionNote(
         return errorNote;
     }
     return formatHealthNote(facts, usb);
+}
+
+const char* companionActivityAfterSnapshot(bool logonSyncFailed, const char* preservedUtf8)
+{
+    if (preservedUtf8 != nullptr && preservedUtf8[0] != '\0')
+    {
+        return preservedUtf8;
+    }
+    if (logonSyncFailed)
+    {
+        return kCompanionActivityLogonFailed;
+    }
+    return kCompanionActivityReady;
 }

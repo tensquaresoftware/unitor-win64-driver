@@ -65,13 +65,16 @@ HWND createHiddenOwner(HINSTANCE instance)
         instance,
         nullptr);
 }
-int pumpCompanionMessages()
+int pumpCompanionMessages(HWND hwnd)
 {
     MSG message = {};
     while (GetMessageW(&message, nullptr, 0, 0) > 0)
     {
-        TranslateMessage(&message);
-        DispatchMessageW(&message);
+        if (IsDialogMessageW(hwnd, &message) == 0)
+        {
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
     }
     return static_cast<int>(message.wParam);
 }
@@ -139,13 +142,13 @@ int runCompanionGuiOrForward(HINSTANCE instance, int showCmd)
     }
     if (claim == CompanionMutexClaim::AlreadyRunning)
     {
-        if (!tray)
+        if (companionShouldForwardShow(tray))
         {
             showExistingCompanionWindow();
         }
         return 0;
     }
-    const int code = runCompanionWindow(instance, tray ? SW_HIDE : showCmd);
+    const int code = runCompanionWindow(instance, companionGuiShowCommand(showCmd, tray));
     releaseCompanionGuiMutex();
     return code;
 }
@@ -174,7 +177,7 @@ int runCompanionWindow(HINSTANCE instance, int showCmd)
     }
     ShowWindow(hwnd, showCmd);
     UpdateWindow(hwnd);
-    return pumpCompanionMessages();
+    return pumpCompanionMessages(hwnd);
 }
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR /*cmdLine*/, int showCmd)

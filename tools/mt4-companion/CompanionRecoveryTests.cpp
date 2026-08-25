@@ -79,7 +79,7 @@ TEST_CASE("Restart: stop then exactly one WMS start-session", "[companion][matri
 {
     FakeSessionHost host;
     std::string error;
-    REQUIRE(restartBridgeOnce(host, error));
+    REQUIRE(restartBridgeOnce(host, error) == CompanionRestartOutcome::Succeeded);
     REQUIRE(host.stopCalls == 1);
     REQUIRE(host.startCalls == 1);
     REQUIRE(host.registerCalls == 0);
@@ -93,10 +93,11 @@ TEST_CASE("Restart: stop failure does not start another Bridge", "[companion][ma
     FakeSessionHost host;
     host.stopOk = false;
     std::string error;
-    REQUIRE_FALSE(restartBridgeOnce(host, error));
+    REQUIRE(restartBridgeOnce(host, error) == CompanionRestartOutcome::StopFailed);
     REQUIRE(host.stopCalls == 1);
     REQUIRE(host.startCalls == 0);
     REQUIRE(error == kRestartStopFailedMessage);
+    REQUIRE_FALSE(companionShouldRefreshAfterRestart(CompanionRestartOutcome::StopFailed));
 }
 
 TEST_CASE("Repair MIDI: one-shot success then no extra reset", "[companion][matrix]")
@@ -141,10 +142,11 @@ TEST_CASE("Restart: start failure after stop does not retry", "[companion][matri
     FakeSessionHost host;
     host.startOk = false;
     std::string error;
-    REQUIRE_FALSE(restartBridgeOnce(host, error));
+    REQUIRE(restartBridgeOnce(host, error) == CompanionRestartOutcome::StartFailed);
     REQUIRE(host.stopCalls == 1);
     REQUIRE(host.startCalls == 1);
     REQUIRE(error == kRestartStartFailedMessage);
+    REQUIRE(companionShouldRefreshAfterRestart(CompanionRestartOutcome::StartFailed));
 }
 
 TEST_CASE("Repair MIDI: non-UAC failure is Failed once", "[companion][matrix]")
@@ -169,6 +171,7 @@ TEST_CASE("Posted action text keeps helper errors and skips refresh on fail", "[
         == kRepairCancelledMessage);
     REQUIRE(companionShouldRefreshAfterAction(true));
     REQUIRE_FALSE(companionShouldRefreshAfterAction(false));
+    REQUIRE(companionShouldRefreshAfterRestart(CompanionRestartOutcome::Succeeded));
 }
 
 TEST_CASE("Auto-Start present: companion does not register a second host", "[companion][matrix]")
@@ -178,7 +181,7 @@ TEST_CASE("Auto-Start present: companion does not register a second host", "[com
     REQUIRE(companionRestartArgsAreRescueOnly());
     FakeSessionHost host;
     std::string error;
-    REQUIRE(restartBridgeOnce(host, error));
+    REQUIRE(restartBridgeOnce(host, error) == CompanionRestartOutcome::Succeeded);
     REQUIRE(host.registerCalls == 0);
     REQUIRE(host.startCalls == 1);
 }

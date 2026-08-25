@@ -21,3 +21,19 @@ bool companionRepairEnabled(const CompanionStatusFacts& facts)
 {
     return facts.windowsMidiStuck;
 }
+
+void companionActionEnablement(
+    const CompanionStatusFacts& facts,
+    bool busy,
+    bool& restartEnabled,
+    bool& repairEnabled)
+{
+    if (busy)
+    {
+        restartEnabled = false;
+        repairEnabled = false;
+        return;
+    }
+    restartEnabled = companionRestartEnabled(facts);
+    repairEnabled = companionRepairEnabled(facts);
+}

@@ -21,6 +21,105 @@ TEST_CASE("Session healthy: OK plus ports, MIDI stuck off", "[companion][matrix]
     REQUIRE_FALSE(companionRepairEnabled(facts));
 }
 
+TEST_CASE("Ports incomplete: In without Out is not session OK", "[companion][matrix]")
+{
+    CompanionProbeSnapshot snapshot;
+    snapshot.bridgeProcessRunning = true;
+    applyMidiEnumOutcome(false, {"MT4 In 1"}, snapshot);
+    const CompanionStatusFacts facts = classifyCompanionStatus(snapshot);
+    REQUIRE_FALSE(facts.portsPresent);
+    REQUIRE_FALSE(facts.sessionOk);
+    REQUIRE_FALSE(facts.windowsMidiStuck);
+    REQUIRE_FALSE(companionRepairEnabled(facts));
+}
+
+TEST_CASE("Ports incomplete: Out without In is not session OK", "[companion][matrix]")
+{
+    CompanionProbeSnapshot snapshot;
+    snapshot.bridgeProcessRunning = true;
+    applyMidiEnumOutcome(false, {"MT4 Out 1"}, snapshot);
+    const CompanionStatusFacts facts = classifyCompanionStatus(snapshot);
+    REQUIRE_FALSE(facts.portsPresent);
+    REQUIRE_FALSE(facts.sessionOk);
+    REQUIRE_FALSE(facts.windowsMidiStuck);
+    REQUIRE_FALSE(companionRepairEnabled(facts));
+}
+
+TEST_CASE("Action buttons follow last facts after leaving busy", "[companion][matrix]")
+{
+    CompanionStatusFacts idle;
+    bool restartOn = true;
+    bool repairOn = true;
+    companionActionEnablement(idle, true, restartOn, repairOn);
+    REQUIRE_FALSE(restartOn);
+    REQUIRE_FALSE(repairOn);
+    companionActionEnablement(idle, false, restartOn, repairOn);
+    REQUIRE(restartOn);
+    REQUIRE_FALSE(repairOn);
+    idle.windowsMidiStuck = true;
+    companionActionEnablement(idle, false, restartOn, repairOn);
+    REQUIRE(repairOn);
+}
+
+TEST_CASE("MIDI enum child: only timeout is stuck", "[companion][matrix]")
+{
+    CompanionProbeSnapshot timeout;
+    CompanionMidiEnumChildOutcome timed;
+    timed.spawned = true;
+    timed.timedOut = true;
+    applyBoundedMidiEnumChildResult(timed, timeout);
+    const CompanionStatusFacts stuck = classifyCompanionStatus(timeout);
+    REQUIRE(stuck.windowsMidiStuck);
+    REQUIRE(companionRepairEnabled(stuck));
+
+    CompanionProbeSnapshot spawnFail;
+    CompanionMidiEnumChildOutcome missing;
+    applyBoundedMidiEnumChildResult(missing, spawnFail);
+    const CompanionStatusFacts failed = classifyCompanionStatus(spawnFail);
+    REQUIRE_FALSE(failed.windowsMidiStuck);
+    REQUIRE_FALSE(companionRepairEnabled(failed));
+    REQUIRE_FALSE(spawnFail.midiEnumCompleted);
+    REQUIRE(formatWindowsMidiServicesLabel(failed, spawnFail) == "Windows MIDI Services: Unknown");
+
+    CompanionProbeSnapshot badExit;
+    CompanionMidiEnumChildOutcome exited;
+    exited.spawned = true;
+    exited.exitCode = 1;
+    applyBoundedMidiEnumChildResult(exited, badExit);
+    REQUIRE_FALSE(classifyCompanionStatus(badExit).windowsMidiStuck);
+    REQUIRE_FALSE(badExit.midiEnumCompleted);
+}
+
+TEST_CASE("MIDI enum run: timeout stays stuck even if the child wait fails", "[companion][matrix]")
+{
+    CompanionProbeSnapshot hung;
+    CompanionMidiEnumChildOutcome child;
+    child.spawned = true;
+    child.timedOut = true;
+    applyMidiEnumRunResult(false, child, hung);
+    const CompanionStatusFacts stuck = classifyCompanionStatus(hung);
+    REQUIRE(stuck.windowsMidiStuck);
+    REQUIRE(companionRepairEnabled(stuck));
+
+    CompanionProbeSnapshot waitFail;
+    CompanionMidiEnumChildOutcome broken;
+    broken.spawned = true;
+    applyMidiEnumRunResult(false, broken, waitFail);
+    REQUIRE_FALSE(classifyCompanionStatus(waitFail).windowsMidiStuck);
+    REQUIRE_FALSE(waitFail.midiEnumCompleted);
+}
+
+TEST_CASE("Snapshot activity keeps restart error ahead of logon-failed", "[companion]")
+{
+    REQUIRE(
+        std::string(companionActivityAfterSnapshot(true, kRestartStartFailedMessage))
+        == kRestartStartFailedMessage);
+    REQUIRE(
+        std::string(companionActivityAfterSnapshot(true, nullptr)) == kCompanionActivityLogonFailed);
+    REQUIRE(std::string(companionActivityAfterSnapshot(true, "")) == kCompanionActivityLogonFailed);
+    REQUIRE(std::string(companionActivityAfterSnapshot(false, nullptr)) == kCompanionActivityReady);
+}
+
 TEST_CASE("Session dead: failed when no Bridge process", "[companion][matrix]")
 {
     CompanionProbeSnapshot snapshot;
@@ -70,7 +169,7 @@ TEST_CASE("Status copy: one session line and named MIDI ports", "[companion]")
     const CompanionStatusFacts okFacts = classifyCompanionStatus(healthy);
     REQUIRE(companionSessionDisplay(okFacts) == CompanionSessionDisplay::Ok);
     REQUIRE(formatBridgeSessionLabel(okFacts) == "Bridge session: OK");
-    REQUIRE(formatWindowsMidiServicesLabel(okFacts) == "Windows MIDI Services: OK");
+    REQUIRE(formatWindowsMidiServicesLabel(okFacts, healthy) == "Windows MIDI Services: OK");
     REQUIRE(formatMidiPortsLabel(healthy)
             == "MIDI ports present:\r\n\xE2\x96\xB8 Inputs: MT4 In 1\r\n\xE2\x96\xB8 Outputs: MT4 Out 1");
     CompanionUsbFact connected;
@@ -78,6 +177,7 @@ TEST_CASE("Status copy: one session line and named MIDI ports", "[companion]")
     connected.present = true;
     REQUIRE(formatUsbCableLabel(connected) == "MT4 USB: connected");
     REQUIRE(formatCompanionActivity("Ready") == "Companion: Ready");
+    REQUIRE(formatCompanionActivity(nullptr) == "Companion: ");
 }
 
 TEST_CASE("Note bar: healthy wait midi stuck and session failed", "[companion]")
@@ -108,9 +208,34 @@ TEST_CASE("Note bar: healthy wait midi stuck and session failed", "[companion]")
     applyMidiEnumOutcome(false, {"MT4 In 1", "MT4 Out 1"}, dead);
     REQUIRE(formatCompanionNote(classifyCompanionStatus(dead), connected, kCompanionActivityReady)
                 .find("Restart Bridge Session") != std::string::npos);
+    CompanionUsbFact unknownUsb;
+    REQUIRE(formatCompanionNote(classifyCompanionStatus(dead), unknownUsb, kCompanionActivityReady)
+                .find("Restart Bridge Session") != std::string::npos);
+    REQUIRE(formatCompanionNote(classifyCompanionStatus(dead), unknownUsb, kCompanionActivityReady)
+                .find("Check the MT4 USB cable")
+            == std::string::npos);
     REQUIRE(formatCompanionNote(okFacts, missing, kCompanionActivityReady).find("Unplug") != std::string::npos);
+}
+
+TEST_CASE("Note bar: stop fail logon fail and update fail", "[companion]")
+{
+    CompanionProbeSnapshot healthy;
+    healthy.bridgeProcessRunning = true;
+    applyMidiEnumOutcome(false, {"MT4 In 1", "MT4 Out 1"}, healthy);
+    const CompanionStatusFacts okFacts = classifyCompanionStatus(healthy);
+    CompanionUsbFact connected;
+    connected.probed = true;
+    connected.present = true;
     REQUIRE(
         formatCompanionNote(okFacts, connected, kRestartStopFailedMessage).find("still open")
+        != std::string::npos);
+    REQUIRE(
+        formatCompanionNote(okFacts, connected, kCompanionActivityLogonFailed)
+            .find("Start with Windows was not saved")
+        != std::string::npos);
+    REQUIRE(
+        formatCompanionNote(okFacts, connected, kCompanionActivityUpdateFailed)
+            .find("Exit on the notification-area icon")
         != std::string::npos);
 }
 
@@ -137,7 +262,7 @@ TEST_CASE("Status copy: failed incomplete stuck and USB unknown", "[companion]")
     stuck.bridgeProcessRunning = true;
     applyMidiEnumOutcome(true, {"MT4 In 1"}, stuck);
     const CompanionStatusFacts stuckFacts = classifyCompanionStatus(stuck);
-    REQUIRE(formatWindowsMidiServicesLabel(stuckFacts) == "Windows MIDI Services: Not responding");
+    REQUIRE(formatWindowsMidiServicesLabel(stuckFacts, stuck) == "Windows MIDI Services: Not responding");
     REQUIRE(
         formatMidiPortsLabel(stuck)
         == "MIDI ports present:\r\n\xE2\x96\xB8 Inputs: unknown\r\n\xE2\x96\xB8 Outputs: unknown");

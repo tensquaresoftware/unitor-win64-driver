@@ -19,5 +19,24 @@ bool buildCompanionTrayCommand(
 bool companionLogonIsEnabled();
 bool applyCompanionLogonWanted(bool wanted, std::string& errorOut);
 bool syncCompanionLogonRegistration(std::string& errorOut);
+bool companionShouldForwardShow(bool trayLaunch);
+inline bool companionShouldQuitOnClose(bool trayAdded)
+{
+    return !trayAdded;
+}
+
+enum class CompanionLogonPrefFailAction
+{
+    DeleteRun,
+    RestoreRun
+};
+
+inline CompanionLogonPrefFailAction companionLogonPrefFailAction(bool wanted)
+{
+    return wanted ? CompanionLogonPrefFailAction::DeleteRun
+                  : CompanionLogonPrefFailAction::RestoreRun;
+}
+
+int companionGuiShowCommand(int showCmd, bool trayLaunch);
 int runCompanionLogonRegisterCommand();
 int runCompanionLogonUnregisterCommand();

@@ -2,6 +2,8 @@
 
 #include <shellapi.h>
 
+#include "CompanionRecovery.h"
+
 std::string wideToUtf8(const std::wstring& wide)
 {
     if (wide.empty())
@@ -123,7 +125,7 @@ bool resolveSiblingBridgePath(std::wstring& pathOut, std::string& errorOut)
     {
         return false;
     }
-    joinDirectoryFile(directory, L"Bridge.exe", pathOut);
+    joinDirectoryFile(directory, kCompanionBridgeExeName, pathOut);
     if (GetFileAttributesW(pathOut.c_str()) == INVALID_FILE_ATTRIBUTES)
     {
         errorOut = "Bridge.exe was not found next to Unitor MT4 Companion";

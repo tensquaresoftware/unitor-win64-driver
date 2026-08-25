@@ -99,7 +99,7 @@ jobs:
           if (-not $exe) { throw "Mt4Companion.exe not found under builds/ci" }
           Write-Host "Built: $($exe.FullName)"
 
-      - name: Run BridgeTests
+      - name: Run BridgeTests and Mt4CompanionTests
         run: ctest --test-dir builds/ci -C Release --output-on-failure
 
   ci-success:
@@ -113,4 +113,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: All CI legs passed
-        run: echo "quality-gate, build, Bridge.exe present, MidiPathHarness.exe and Mt4Companion.exe artifacts present, and BridgeTests passed; merge gate green."
+        run: echo "quality-gate, build, Bridge.exe present, MidiPathHarness.exe and Mt4Companion.exe artifacts present, and BridgeTests and Mt4CompanionTests passed; merge gate green."

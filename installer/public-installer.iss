@@ -88,11 +88,8 @@ UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ; Do not wipe %LOCALAPPDATA%\unitor-win64-driver\ (unit-identity registry — Story 3.4)
 CloseApplications=yes
-#if RequireVirtualMidi
-CloseApplicationsFilter=Bridge.exe
-#else
+; Close leftover Companion too (Win10 flavor over a previous Win11 install).
 CloseApplicationsFilter=Bridge.exe,{#MyCompanionExeName}
-#endif
 RestartApplications=no
 
 [Languages]
@@ -104,15 +101,10 @@ WelcomeLabel2=This will install [name/ver] on your computer.%n%nIt associates yo
 FinishedLabel=Setup has finished installing [name] on your computer.%n%nAfter the next sign-in (or when you plug in the MT4), virtual MIDI ports should appear without launching the Bridge by hand.%n%nGetting started: https://github.com/tensquaresoftware/unitor-win64-driver/blob/main/docs/user/README.md
 #else
 WelcomeLabel2=This will install [name/ver] on your computer.%n%nIt associates your Emagic MT4 with WinUSB, installs the Bridge (Windows MIDI Services path), and registers Auto-Start for your user session.%n%nYou do not need virtualMIDI. Windows 11 with Windows MIDI Services is required. An empty MIDI port list is not a successful install.
-FinishedLabel=Setup has finished installing [name] on your computer.%n%nAfter the next sign-in (or when you plug in the MT4), MIDI ports should appear via Windows MIDI Services without launching the Bridge by hand.%n%nUnitor MT4 Companion is in the same Start menu folder if MIDI looks stuck. It also starts with Windows as an icon next to the clock; uncheck Start with Windows in its window if you only want the Start menu shortcut.%n%nGetting started: https://github.com/tensquaresoftware/unitor-win64-driver/blob/main/docs/user/README.md
+FinishedLabel=Setup has finished installing [name] on your computer.%n%nAfter the next sign-in (or when you plug in the MT4), MIDI ports should appear via Windows MIDI Services without launching the Bridge by hand.%n%nUnitor MT4 Companion is in the same Start menu folder if MIDI looks stuck.%n%nGetting started: https://github.com/tensquaresoftware/unitor-win64-driver/blob/main/docs/user/README.md
 #endif
-#if RequireVirtualMidi
-ApplicationsFound=Setup detected that Unitor MT4 Bridge is still running.%n%nContinuing will close it and interrupt any active MIDI session.
-ApplicationsFound2=Setup detected that Unitor MT4 Bridge is still running.%n%nContinuing will close it and interrupt any active MIDI session.
-#else
 ApplicationsFound=Setup detected that Unitor MT4 Bridge or Unitor MT4 Companion is still running.%n%nContinuing will close them and interrupt any active MIDI session.
 ApplicationsFound2=Setup detected that Unitor MT4 Bridge or Unitor MT4 Companion is still running.%n%nContinuing will close them and interrupt any active MIDI session.
-#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional icons:"; Flags: unchecked
@@ -128,6 +120,13 @@ Source: "{#BridgeSource}\{#MyCompanionExeName}"; DestDir: "{app}"; Flags: ignore
 Source: "mt4-winusb.inf"; DestDir: "{app}\drivers"; Flags: ignoreversion
 ; Operator uninstall helper (also used to record unregister exit status)
 Source: "unregister-autostart-user.ps1"; DestDir: "{app}"; Flags: ignoreversion
+
+#if RequireVirtualMidi
+[InstallDelete]
+; Same AppId / Program Files tree: drop leftover Win11 companion files.
+Type: files; Name: "{app}\{#MyCompanionExeName}"
+Type: files; Name: "{group}\Unitor MT4 Companion.lnk"
+#endif
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "{#BridgeSessionParams}"
@@ -169,8 +168,8 @@ const
   EmptyPortsNotSuccess =
     'An empty MIDI port list is never a successful install for this project.';
   BridgeRunningWarning =
-    'Unitor MT4 Bridge is currently running.'#13#10#13#10 +
-    'Continuing will close it and interrupt any active MIDI session.'#13#10#13#10 +
+    'Unitor MT4 Bridge or Unitor MT4 Companion is currently running.'#13#10#13#10 +
+    'Continuing will close them and interrupt any active MIDI session.'#13#10#13#10 +
     'Continue with install/upgrade?';
 
 var
@@ -228,14 +227,14 @@ begin
     Result := GWmsPrereqOk and GWinUsbOk and GAutoStartOk;
 end;
 
-function IsBridgeProcessRunning: Boolean;
+function IsProcessImageRunning(const ImageName: string): Boolean;
 var
   ResultCode: Integer;
 begin
   Result :=
     Exec(
       ExpandConstant('{cmd}'),
-      '/C tasklist /FI "IMAGENAME eq Bridge.exe" | find /I "Bridge.exe" > NUL',
+      '/C tasklist /FI "IMAGENAME eq ' + ImageName + '" | find /I "' + ImageName + '" > NUL',
       '',
       SW_HIDE,
       ewWaitUntilTerminated,
@@ -286,7 +285,8 @@ begin
   Result := True;
   if CurPageID = wpReady then
   begin
-    if IsBridgeProcessRunning then
+    if IsProcessImageRunning('{#MyAppExeName}') or
+       IsProcessImageRunning('{#MyCompanionExeName}') then
     begin
       if MsgBox(BridgeRunningWarning, mbConfirmation, MB_YESNO) = IDNO then
         Result := False;
@@ -492,6 +492,33 @@ begin
   Log('Re-register Auto-Start best-effort exit=' + IntToStr(ResultCode));
 end;
 
+procedure RemoveLeftoverWin11Companion;
+begin
+  { Win10 flavor over the same Program Files tree: drop leftover Companion logon. }
+  if not VirtualMidiGateRequired then
+    Exit;
+  UnregisterCompanionLogonBestEffort;
+  RegDeleteValue(
+    HKCU,
+    'Software\Microsoft\Windows\CurrentVersion\Run',
+    'UnitorMt4Companion');
+  if RegKeyExists(HKCU, 'Software\Ten Square Software\Unitor MT4 Companion') then
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Ten Square Software\Unitor MT4 Companion');
+end;
+
+function CompanionWin11SuccessNote: string;
+begin
+  Result := 'Unitor MT4 Companion is in the Start menu.';
+  if GCompanionLogonOk then
+    Result :=
+      Result +
+      ' After sign-in it also sits as an icon next to the clock.'
+  else
+    Result :=
+      Result +
+      ' Start with Windows for that icon did not register this time; open Companion from the Start menu.';
+end;
+
 procedure AbortFailedGates;
 begin
   { If we registered Auto-Start this run, clear it before Inno rolls back files. }
@@ -521,6 +548,9 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if CurStep = ssInstall then
+    RemoveLeftoverWin11Companion;
+
   if CurStep = ssPostInstall then
   begin
     GHadAutoStartBefore := AutoStartTaskPresent;
@@ -575,6 +605,7 @@ begin
           WmsPathHonesty + #13#10 +
           'WinUSB association and Auto-Start registration both reported success.' + #13#10 +
           'After sign-in (or when you plug in the MT4), MIDI ports should appear via Windows MIDI Services.' + #13#10#13#10 +
+          CompanionWin11SuccessNote + #13#10#13#10 +
           EmptyPortsNotSuccess + #13#10#13#10 +
           'Daily use does not require Administrator.' + #13#10#13#10 +
           'Getting started: https://github.com/tensquaresoftware/unitor-win64-driver/blob/main/docs/user/README.md';
@@ -633,6 +664,7 @@ begin
             'Bridge files were removed, but Task Scheduler / HKCU Run may still launch a missing binary.' + #13#10 +
             'Remove any leftover Unitor MT4 Bridge Auto-Start entry manually if it remains.' + #13#10 +
             'Other Windows user accounts on this PC are not cleared by this uninstall — unregister while signed in as each user.' + #13#10 +
+            'Companion Start with Windows on those accounts is not cleared either.' + #13#10 +
             'The MT4 WinUSB association may remain in Driver Store (normal).',
             mbError,
             MB_OK);
@@ -644,6 +676,7 @@ begin
         'Could not verify Auto-Start unregister (exit marker missing).' + #13#10 +
         'If Bridge still starts at logon, remove the Unitor MT4 Bridge Auto-Start entry manually.' + #13#10 +
         'Other Windows accounts are not cleared by this uninstall.' + #13#10 +
+        'Companion Start with Windows on those accounts is not cleared either.' + #13#10 +
         'The MT4 WinUSB association may remain in Driver Store (normal).',
         mbInformation,
         MB_OK);

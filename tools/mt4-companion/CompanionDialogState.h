@@ -41,10 +41,14 @@ struct CompanionDialogState
     int buttonGapPx = 12;
     bool busy = false;
     bool trayAdded = false;
+    bool logonSyncFailed = false;
+    std::string preservedActivityUtf8;
 };
 
 void layoutCompanionControls(HWND hwnd, CompanionDialogState& state, HINSTANCE instance);
 void destroyCompanionDialogChrome(CompanionDialogState& state);
 void sizeCompanionToContent(HWND hwnd, CompanionDialogState& state);
 void drawCompanionFactsPanel(const CompanionDialogState& state, const DRAWITEMSTRUCT& item);
+void invalidateCompanionFacts(CompanionDialogState& state);
+LRESULT colorCompanionControls(CompanionDialogState& state, WPARAM wParam, LPARAM lParam);
 COLORREF companionPanelColor();

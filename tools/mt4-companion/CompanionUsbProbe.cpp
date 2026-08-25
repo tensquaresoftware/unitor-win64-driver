@@ -16,7 +16,7 @@ CompanionUsbFact probeUsbViaSiblingBridge(bool bridgeRunning)
     if (!resolveSiblingBridgePath(bridge, error))
     {
         usb.present = false;
-        usb.probed = true;
+        usb.probed = false;
         return usb;
     }
     CompanionHiddenChild child;

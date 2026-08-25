@@ -18,3 +18,22 @@ void applyMidiEnumOutcome(
     bool timedOut,
     const std::vector<std::string>& names,
     CompanionProbeSnapshot& snapshot);
+
+void applyMidiEnumFailed(CompanionProbeSnapshot& snapshot);
+
+struct CompanionMidiEnumChildOutcome
+{
+    bool spawned = false;
+    bool timedOut = false;
+    unsigned exitCode = 1;
+    std::string stdoutText;
+};
+
+void applyBoundedMidiEnumChildResult(
+    const CompanionMidiEnumChildOutcome& child,
+    CompanionProbeSnapshot& snapshot);
+
+void applyMidiEnumRunResult(
+    bool runOk,
+    const CompanionMidiEnumChildOutcome& child,
+    CompanionProbeSnapshot& snapshot);

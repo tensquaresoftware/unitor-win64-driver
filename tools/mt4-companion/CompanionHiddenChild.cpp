@@ -60,7 +60,7 @@ bool spawnHiddenProcess(
     startup.wShowWindow = SW_HIDE;
     startup.hStdOutput = stdoutWrite;
     startup.hStdError = stdoutWrite;
-    startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+    startup.hStdInput = nullptr;
     ZeroMemory(&infoOut, sizeof(infoOut));
     const BOOL created = CreateProcessW(
         child.exe.c_str(),
@@ -111,6 +111,43 @@ void closeProcessHandles(PROCESS_INFORMATION& info)
         info.hProcess = nullptr;
     }
 }
+
+void abandonChild(StdoutPipe& pipe, PROCESS_INFORMATION& info)
+{
+    if (pipe.read != nullptr)
+    {
+        CloseHandle(pipe.read);
+        pipe.read = nullptr;
+    }
+    closeProcessHandles(info);
+}
+
+bool waitForHiddenChild(
+    PROCESS_INFORMATION& info,
+    DWORD timeoutMs,
+    CompanionHiddenChildResult& resultOut)
+{
+    const DWORD wait = WaitForSingleObject(info.hProcess, timeoutMs);
+    if (wait == WAIT_OBJECT_0)
+    {
+        return true;
+    }
+    if (wait == WAIT_TIMEOUT)
+    {
+        resultOut.timedOut = true;
+        TerminateProcess(info.hProcess, 1);
+        if (WaitForSingleObject(info.hProcess, 2000) == WAIT_OBJECT_0)
+        {
+            return true;
+        }
+        resultOut.error = "child still running after terminate";
+        return false;
+    }
+    resultOut.error = "WaitForSingleObject failed";
+    TerminateProcess(info.hProcess, 1);
+    WaitForSingleObject(info.hProcess, 2000);
+    return false;
+}
 } // namespace
 
 bool runHiddenChild(const CompanionHiddenChild& child, CompanionHiddenChildResult& resultOut)
@@ -129,18 +166,10 @@ bool runHiddenChild(const CompanionHiddenChild& child, CompanionHiddenChildResul
     resultOut.spawned = true;
     CloseHandle(pipe.write);
     pipe.write = nullptr;
-    const DWORD wait = WaitForSingleObject(info.hProcess, child.timeoutMs);
-    if (wait == WAIT_TIMEOUT)
+    if (!waitForHiddenChild(info, child.timeoutMs, resultOut))
     {
-        resultOut.timedOut = true;
-        TerminateProcess(info.hProcess, 1);
-        if (WaitForSingleObject(info.hProcess, 2000) != WAIT_OBJECT_0)
-        {
-            CloseHandle(pipe.read);
-            pipe.read = nullptr;
-            closeProcessHandles(info);
-            return true;
-        }
+        abandonChild(pipe, info);
+        return false;
     }
     if (pipe.read != nullptr)
     {

@@ -107,7 +107,9 @@ Après l’installation, **Unitor MT4 Bridge** se lance tout seul quand vous ouv
 
 Une fois connecté (ou après avoir branché la MT4), Windows devrait proposer les ports **`MT4 In 1`**, **`MT4 In 2`**, **`MT4 Out 1`** … **`MT4 Out 4`**. Vous pouvez aussi lancer **Unitor MT4 Bridge** à la main depuis le menu Démarrer. Le même dossier du menu Démarrer contient **Unitor MT4 Companion**, qui montre l’état de la session et permet de rétablir sans terminal. Après connexion, le companion reste une icône près de l’horloge (la fenêtre ne s’ouvre pas tant que vous ne cliquez pas l’icône). Décochez **Start with Windows** dans le companion si vous le voulez seulement depuis le menu Démarrer. Cette case ne coupe pas le démarrage automatique du Bridge.
 
-Pour **désactiver** le démarrage automatique : dans le menu Démarrer, ouvrez le dossier du Bridge et choisissez **Unregister Auto-Start**. La désinstallation retire aussi le démarrage automatique, mais seulement pour l’utilisateur Windows qui désinstalle. Sur un autre compte qui avait encore Auto-Start, connectez-vous avec ce compte et choisissez **Unregister Auto-Start** (ou lancez `Bridge.exe --unregister-auto-start`).
+Pour **désactiver** le démarrage automatique : dans le menu Démarrer, ouvrez le dossier du Bridge et choisissez **Unregister Auto-Start**. Cela **ne** coupe **pas** **Start with Windows** du Companion. Décochez **Start with Windows** dans le companion (ou lancez `Mt4Companion.exe --unregister-logon`) si vous voulez aussi retirer l’icône près de l’horloge.
+
+La désinstallation retire aussi le démarrage automatique, mais seulement pour l’utilisateur Windows qui désinstalle. Sur un autre compte qui avait encore Auto-Start, connectez-vous avec ce compte et choisissez **Unregister Auto-Start** (ou lancez `Bridge.exe --unregister-auto-start`). Idem pour le Companion : la désinstallation retire **Start with Windows** seulement pour l’utilisateur qui désinstalle. Sur un autre compte, décochez **Start with Windows** dans le companion **avant** de désinstaller. Après désinstallation, cet autre compte peut encore essayer de lancer un Companion déjà retiré à la connexion — connectez-vous avec ce compte et désactivez **Unitor MT4 Companion** dans Paramètres → Applications → Démarrage (ou supprimez la valeur `UnitorMt4Companion` dans HKCU Run).
 
 L’association WinUSB peut laisser des restes dans le **Driver Store** après désinstallation jusqu’à ce qu’un administrateur les retire avec `pnputil` — résidu Windows, pas un « fantôme » de ports MIDI du Bridge à lui seul.
 
@@ -153,7 +155,7 @@ Si un programme refuse d’ouvrir un port déjà pris, ou affiche une erreur du 
 
 1. C’est en général un réglage **hôte / Windows** — **pas** un Fail de politique Bridge. Désactivez les options MIDI exclusives / takeover dans la DAW si elles existent.
 2. Fermez l’autre DAW / éditeur qui tient encore le port, puis rescanner le MIDI.
-3. Si le voyant **Patch** de la MT4 est allumé et le voyant **USB** éteint, ou si le MIDI s’arrête dans **toutes** les apps d’un coup : la session Bridge s’est probablement terminée. Quittez le Bridge, suivez [Rétablir le MIDI quand il est coincé](#rétablir-le-midi-quand-il-est-coincé), débranchez/rebranchez la MT4 si les voyants restent faux, puis relancez le Bridge et rescanner.
+3. Si le voyant **Patch** de la MT4 est allumé et le voyant **USB** éteint, ou si le MIDI s’arrête dans **toutes** les apps d’un coup : la session Bridge s’est probablement terminée. Suivez [Rétablir le MIDI quand il est coincé](#rétablir-le-midi-quand-il-est-coincé) — **Restart Bridge Session** dans le companion relance la session. Ne relancez pas le Bridge ensuite.
 
 # Faire un premier essai SysEx
 
@@ -224,7 +226,7 @@ Envoyez d’abord des notes ou des contrôleurs pour le **Computer Mode**, puis 
 
 # Rétablir le MIDI quand il est coincé
 
-Si le MIDI semble bloqué après un arrêt du Bridge ou une fermeture malpropre, commencez par **Unitor MT4 Companion** dans le menu Démarrer (à côté de **Unitor MT4 Bridge**), ou cliquez son icône près de l’horloge s’il a déjà démarré avec Windows. Une petite fenêtre s’ouvre, et une icône reste près de l’horloge (zone de notification). Fermer la fenêtre la masque là ; clic droit sur l’icône → **Exit** pour quitter. Les libellés (états et boutons) sont en anglais : Bridge session (OK / Failed / Incomplete), Windows MIDI Services (OK / Not responding), les entrées et sorties MIDI MT4, MT4 USB, et une ligne **Companion:** pour ce qu’il est en train de faire. **Start with Windows** (cochée par défaut) lance l’icône à la connexion sans ouvrir la fenêtre.
+Si le MIDI semble bloqué après un arrêt du Bridge ou une fermeture malpropre, commencez par **Unitor MT4 Companion** dans le menu Démarrer (à côté de **Unitor MT4 Bridge**), ou cliquez son icône près de l’horloge s’il a déjà démarré avec Windows. Une petite fenêtre s’ouvre, et une icône reste près de l’horloge (zone de notification). Fermer la fenêtre la masque là ; clic droit sur l’icône → **Exit** pour quitter. Les libellés (états et boutons) sont en anglais : Bridge session (OK / Failed / Incomplete), Windows MIDI Services (OK / Not responding / Unknown), les entrées et sorties MIDI MT4, MT4 USB, et une ligne **Companion:** pour ce qu’il est en train de faire. **Start with Windows** (cochée par défaut) lance l’icône à la connexion sans ouvrir la fenêtre.
 
 Rétablissez **sans** PowerShell et **sans** terminal Administrateur :
 
@@ -232,9 +234,9 @@ Rétablissez **sans** PowerShell et **sans** terminal Administrateur :
 2. Ouvrez **Unitor MT4 Companion**.
 3. Utilisez **Restart Bridge Session** pour arrêter le Bridge, puis lancer **une** session Windows MIDI Services.
 4. Si Windows MIDI est coincé, utilisez **Repair Windows MIDI Service**. Windows peut demander une autorisation. Si vous refusez, la réparation ne part pas et le companion reste sans droits Administrateur.
-5. Si le companion indique que le câble USB de la MT4 n’est pas vu, débranchez et rebranchez la MT4, puis faites un rescan MIDI dans le DAW. Ce n’est pas un redémarrage du PC.
+5. Si le companion indique que le câble USB de la MT4 n’est **pas vu**, débranchez et rebranchez la MT4, puis faites un rescan MIDI dans le DAW. Ce n’est pas un redémarrage du PC. Tant que le Bridge tourne, le companion traite l’USB comme connecté (il ne peut pas sonder le câble alors). Si vous avez débranché la MT4 pendant que le Bridge tournait encore, utilisez **Restart Bridge Session** — n’attendez pas « not seen ».
 
-**Dernier recours :** redémarrez le PC seulement si le companion n’y arrive pas. Après connexion, lancez **Unitor MT4 Bridge** **une fois** (ou laissez le démarrage automatique), puis rouvrez le DAW.
+**Dernier recours :** redémarrez le PC seulement si le companion n’y arrive pas. Après connexion, ouvrez **Unitor MT4 Companion** et utilisez **Restart Bridge Session** ou **Repair Windows MIDI Service** si besoin (ou laissez le démarrage automatique), puis rouvrez le DAW.
 
 # Débrancher et rebrancher la MT4
 

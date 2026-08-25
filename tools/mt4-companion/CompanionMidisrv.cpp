@@ -66,6 +66,29 @@ bool restartViaServiceControl(SC_HANDLE service)
     return waitForServiceState(service, SERVICE_RUNNING);
 }
 
+bool waitForProcessExit(HANDLE process)
+{
+    return WaitForSingleObject(process, kServiceWaitMs) == WAIT_OBJECT_0;
+}
+
+bool terminateOneMidisrv(DWORD pid)
+{
+    HANDLE process = OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, FALSE, pid);
+    if (process == nullptr)
+    {
+        return GetLastError() == ERROR_INVALID_PARAMETER;
+    }
+    TerminateProcess(process, 1);
+    const bool gone = waitForProcessExit(process);
+    CloseHandle(process);
+    return gone;
+}
+
+bool isMidisrvImage(const wchar_t* exeFile)
+{
+    return _wcsicmp(exeFile, L"midisrv.exe") == 0 || _wcsicmp(exeFile, L"MidiSrv.exe") == 0;
+}
+
 bool terminateMidisrvProcesses()
 {
     HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -75,33 +98,28 @@ bool terminateMidisrvProcesses()
     }
     PROCESSENTRY32W entry = {};
     entry.dwSize = sizeof(entry);
-    bool any = false;
+    bool allGone = true;
     if (Process32FirstW(snapshot, &entry))
     {
         do
         {
-            if (_wcsicmp(entry.szExeFile, L"midisrv.exe") != 0
-                && _wcsicmp(entry.szExeFile, L"MidiSrv.exe") != 0)
+            if (!isMidisrvImage(entry.szExeFile))
             {
                 continue;
             }
-            HANDLE process = OpenProcess(PROCESS_TERMINATE, FALSE, entry.th32ProcessID);
-            if (process == nullptr)
+            if (!terminateOneMidisrv(entry.th32ProcessID))
             {
-                continue;
+                allGone = false;
             }
-            any = TerminateProcess(process, 1) != 0;
-            CloseHandle(process);
         } while (Process32NextW(snapshot, &entry));
     }
     CloseHandle(snapshot);
-    return any;
+    return allGone;
 }
 
 bool startMidisrvService(SC_HANDLE service)
 {
-    if (StartServiceW(service, 0, nullptr) == 0
-        && GetLastError() != ERROR_SERVICE_ALREADY_RUNNING)
+    if (StartServiceW(service, 0, nullptr) == 0)
     {
         return false;
     }
@@ -144,7 +162,10 @@ int applyMidisrvResetOnce()
     {
         return 0;
     }
-    terminateMidisrvProcesses();
+    if (!terminateMidisrvProcesses())
+    {
+        return 1;
+    }
     return startMidisrvService(service.value) ? 0 : 1;
 }
 

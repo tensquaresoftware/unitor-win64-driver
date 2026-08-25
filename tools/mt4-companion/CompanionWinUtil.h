@@ -10,7 +10,6 @@
 
 #include <string>
 
-inline constexpr int kMidiEnumTimeoutMs = 20000;
 inline constexpr int kUsbProbeTimeoutMs = 20000;
 inline constexpr int kBridgeStopGraceMs = 4000;
 inline constexpr int kBridgeStopTermMs = 3000;

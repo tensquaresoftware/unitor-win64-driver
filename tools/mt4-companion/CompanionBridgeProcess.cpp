@@ -53,7 +53,7 @@ bool collectSiblingBridgePids(const std::wstring& siblingPath, std::vector<DWORD
     }
     do
     {
-        if (_wcsicmp(entry.szExeFile, L"Bridge.exe") != 0)
+        if (_wcsicmp(entry.szExeFile, kCompanionBridgeExeName) != 0)
         {
             continue;
         }
@@ -66,9 +66,9 @@ bool collectSiblingBridgePids(const std::wstring& siblingPath, std::vector<DWORD
     return true;
 }
 
-void ignoreCtrlInThisProcess()
+bool ignoreCtrlInThisProcess()
 {
-    SetConsoleCtrlHandler(nullptr, TRUE);
+    return SetConsoleCtrlHandler(nullptr, TRUE) != 0;
 }
 
 void restoreCtrlInThisProcess()
@@ -82,7 +82,11 @@ bool sendCtrlC(DWORD pid)
     {
         return false;
     }
-    ignoreCtrlInThisProcess();
+    if (!ignoreCtrlInThisProcess())
+    {
+        FreeConsole();
+        return false;
+    }
     const BOOL sent = GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0);
     FreeConsole();
     restoreCtrlInThisProcess();
@@ -107,7 +111,12 @@ bool stopOneBridgePid(DWORD pid, const std::wstring& siblingPath)
         return GetLastError() == ERROR_INVALID_PARAMETER;
     }
     std::wstring image;
-    if (!queryImagePath(process, image) || !pathsEqualIgnoreCase(image, siblingPath))
+    if (!queryImagePath(process, image))
+    {
+        CloseHandle(process);
+        return false;
+    }
+    if (!pathsEqualIgnoreCase(image, siblingPath))
     {
         CloseHandle(process);
         return true;

@@ -213,15 +213,47 @@ bool applyCompanionLogonWanted(bool wanted, std::string& errorOut)
     {
         return false;
     }
-    if (!writeLogonPref(wanted, errorOut))
+    if (wanted)
+    {
+        if (!writeLogonRun(exe, errorOut))
+        {
+            return false;
+        }
+        if (!writeLogonPref(true, errorOut))
+        {
+            std::string ignored;
+            if (companionLogonPrefFailAction(true) == CompanionLogonPrefFailAction::DeleteRun)
+            {
+                deleteLogonRun(ignored);
+            }
+            return false;
+        }
+        return true;
+    }
+    if (!deleteLogonRun(errorOut))
     {
         return false;
     }
-    if (wanted)
+    if (!writeLogonPref(false, errorOut))
     {
-        return writeLogonRun(exe, errorOut);
+        std::string ignored;
+        if (companionLogonPrefFailAction(false) == CompanionLogonPrefFailAction::RestoreRun)
+        {
+            writeLogonRun(exe, ignored);
+        }
+        return false;
     }
-    return deleteLogonRun(errorOut);
+    return true;
+}
+
+bool companionShouldForwardShow(bool trayLaunch)
+{
+    return !trayLaunch;
+}
+
+int companionGuiShowCommand(int showCmd, bool trayLaunch)
+{
+    return trayLaunch ? SW_HIDE : showCmd;
 }
 
 bool syncCompanionLogonRegistration(std::string& errorOut)

@@ -9,6 +9,7 @@ CompanionLiveSnapshot collectCompanionLiveSnapshot()
     CompanionLiveSnapshot live;
     live.probe.bridgeProcessRunning = siblingBridgeIsRunning();
     fillSnapshotFromBoundedMidiEnum(live.probe);
+    live.probe.bridgeProcessRunning = siblingBridgeIsRunning();
     live.usb = probeUsbViaSiblingBridge(live.probe.bridgeProcessRunning);
     live.facts = classifyCompanionStatus(live.probe);
     return live;

@@ -106,3 +106,54 @@ void applyMidiEnumOutcome(
     }
     applyPortNamesToSnapshot(names, snapshot);
 }
+
+void applyMidiEnumFailed(CompanionProbeSnapshot& snapshot)
+{
+    snapshot.midiEnumTimedOut = false;
+    snapshot.midiEnumCompleted = false;
+    snapshot.mt4InNeedleFound = false;
+    snapshot.mt4OutNeedleFound = false;
+    snapshot.mt4PortNames.clear();
+    snapshot.mt4InNames.clear();
+    snapshot.mt4OutNames.clear();
+}
+
+void applyBoundedMidiEnumChildResult(
+    const CompanionMidiEnumChildOutcome& child,
+    CompanionProbeSnapshot& snapshot)
+{
+    if (!child.spawned)
+    {
+        applyMidiEnumFailed(snapshot);
+        return;
+    }
+    if (child.timedOut)
+    {
+        applyMidiEnumOutcome(true, {}, snapshot);
+        return;
+    }
+    if (child.exitCode != 0)
+    {
+        applyMidiEnumFailed(snapshot);
+        return;
+    }
+    applyMidiEnumOutcome(false, splitPortNameLines(child.stdoutText), snapshot);
+}
+
+void applyMidiEnumRunResult(
+    bool runOk,
+    const CompanionMidiEnumChildOutcome& child,
+    CompanionProbeSnapshot& snapshot)
+{
+    if (child.timedOut)
+    {
+        applyMidiEnumOutcome(true, {}, snapshot);
+        return;
+    }
+    if (!runOk)
+    {
+        applyMidiEnumFailed(snapshot);
+        return;
+    }
+    applyBoundedMidiEnumChildResult(child, snapshot);
+}

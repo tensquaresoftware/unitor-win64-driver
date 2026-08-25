@@ -6,7 +6,7 @@
 
 inline constexpr const char* kCompanionProductName = "Unitor MT4 Companion";
 inline constexpr const char* kCompanionRestartArgs = "--start-session --midi-backend=wms";
-inline constexpr const char* kCompanionBridgeExeName = "Bridge.exe";
+inline constexpr wchar_t kCompanionBridgeExeName[] = L"Bridge.exe";
 inline constexpr int kMidiEnumTimeoutSeconds = 20;
 
 inline constexpr bool kCompanionRegistersAutoStart = false;
@@ -49,13 +49,22 @@ enum class CompanionRepairOutcome
     Failed,
 };
 
+enum class CompanionRestartOutcome
+{
+    Succeeded,
+    StopFailed,
+    StartFailed,
+};
+
 struct CompanionUsbFact
 {
     bool present = false;
     bool probed = false;
 };
 
-bool restartBridgeOnce(CompanionSessionHost& host, std::string& errorOut);
+CompanionRestartOutcome restartBridgeOnce(
+    CompanionSessionHost& host,
+    std::string& errorOut);
 CompanionRepairOutcome repairWindowsMidiOnce(
     CompanionMidiRepair& repair,
     std::string& errorOut);
@@ -66,3 +75,4 @@ std::string companionPostedActionText(
     const std::string& error,
     const char* successText);
 bool companionShouldRefreshAfterAction(bool success);
+bool companionShouldRefreshAfterRestart(CompanionRestartOutcome outcome);

@@ -34,9 +34,14 @@ ISS_SHARED_NEEDLES: tuple[tuple[str, str], ...] = (
     ("ERROR_SUCCESS_REBOOT_REQUIRED", "pnputil reboot honesty"),
     ("Abort", "gate-failure rollback"),
     ("BridgeRunningWarning", "upgrade MIDI interrupt warning"),
-    ("CloseApplicationsFilter=Bridge.exe,Mt4Companion.exe", "Win11 close Bridge+companion"),
-    ("{#BridgeSource}\\Mt4Companion.exe", "Win11 companion payload"),
+    ("CloseApplicationsFilter=Bridge.exe,{#MyCompanionExeName}", "close Bridge+companion (incl. leftover)"),
+    ("{#BridgeSource}\\{#MyCompanionExeName}", "Win11 companion payload via define"),
+    ("--register-logon", "Companion sign-in register"),
+    ("UnregisterCompanionLogonBestEffort", "Companion logon abort/uninstall hygiene"),
+    ("RemoveLeftoverWin11Companion", "Win10 flavor leftover Companion cleanup"),
+    ("CompanionWin11SuccessNote", "Win11 success page Companion honesty"),
     ("Unitor MT4 Companion", "Win11 companion Start Menu name"),
+    ("UnitorMt4Companion", "Companion HKCU Run value name"),
     (PUBLISHER_URL, "real publisher URL"),
     ("builds\\release\\Release", "Release default BridgeSource"),
     ("unregister-autostart-user.ps1", "uninstall helper payload"),
@@ -163,18 +168,16 @@ def _assert_all_install_gates_branches(iss_text: str) -> None:
         fail("Win11 AllInstallGatesPassed must require WMS prereq + WinUSB + Auto-Start")
     if "GAutoStartOk" not in win11_gate:
         fail("Win11 AllInstallGatesPassed must include GAutoStartOk")
+    if "GCompanionLogonOk" in win11_gate:
+        fail("Win11 AllInstallGatesPassed must not require Companion logon register")
 
 
 def _assert_companion_win11_only(iss_text: str) -> None:
-    if not re.search(
-        r"#if RequireVirtualMidi\s+CloseApplicationsFilter=Bridge\.exe\s+"
-        r"#else\s+CloseApplicationsFilter=Bridge\.exe,Mt4Companion\.exe\s+#endif",
-        iss_text,
-    ):
-        fail("Win10 must close Bridge.exe only; Win11 must also close Mt4Companion.exe")
+    if "CloseApplicationsFilter=Bridge.exe,{#MyCompanionExeName}" not in iss_text:
+        fail("Setup must close leftover Companion as well as Bridge")
     if not re.search(
         r"#if !RequireVirtualMidi\s+; Win11 companion[^\n]*\s+"
-        r'Source: "\{#BridgeSource\}\\Mt4Companion\.exe"',
+        r'Source: "\{#BridgeSource\}\\\{#MyCompanionExeName\}"',
         iss_text,
     ):
         fail("Mt4Companion.exe payload must stay inside #if !RequireVirtualMidi")
@@ -183,6 +186,29 @@ def _assert_companion_win11_only(iss_text: str) -> None:
         iss_text,
     ):
         fail("Unitor MT4 Companion Start Menu shortcut must stay inside #if !RequireVirtualMidi")
+    if not re.search(
+        r"#if RequireVirtualMidi\s+\[InstallDelete\]",
+        iss_text,
+    ):
+        fail("Win10 flavor must InstallDelete leftover Companion files")
+    if 'Name: "{app}\\{#MyCompanionExeName}"' not in iss_text:
+        fail("Win10 InstallDelete must name leftover Companion exe via MyCompanionExeName")
+    if "IsProcessImageRunning('{#MyCompanionExeName}')" not in iss_text:
+        fail("Ready page must warn when leftover Companion is still running")
+    note_fn = re.search(
+        r"function CompanionWin11SuccessNote: string;(.*?)end;",
+        iss_text,
+        re.S,
+    )
+    if note_fn is None:
+        fail("CompanionWin11SuccessNote function is missing")
+    note_body = note_fn.group(1)
+    if not re.search(r"if GCompanionLogonOk then.*?else", note_body, re.S):
+        fail("CompanionWin11SuccessNote must gate the clock-icon sentence on GCompanionLogonOk")
+    if "After sign-in it also sits as an icon next to the clock." not in note_body:
+        fail("CompanionWin11SuccessNote success arm must mention the clock icon")
+    if "did not register this time" not in note_body:
+        fail("CompanionWin11SuccessNote failure arm must say logon did not register")
 
 
 def _assert_iss_dual_flavor_gates(iss_text: str) -> None:
@@ -387,6 +413,55 @@ def check_autostart_helpers(paths: CorePaths) -> None:
         "unregister exit marker",
     )
     must_contain(paths.unregister_ps1, "ProgramData", "ProgramData unregister marker")
+    must_contain(
+        paths.unregister_ps1,
+        "Remove-ItemProperty",
+        "uninstall helper Remove-ItemProperty for Companion logon",
+    )
+    must_contain(
+        paths.unregister_ps1,
+        "-Name 'UnitorMt4Companion'",
+        "uninstall helper deletes HKCU Run UnitorMt4Companion",
+    )
+
+
+def _assert_win11_companion_guide_honesty() -> None:
+    win11_en = USER_GUIDES[0]
+    win11_fr = USER_GUIDES[1]
+    en = win11_en.read_text(encoding="utf-8")
+    fr = win11_fr.read_text(encoding="utf-8")
+    if "then relaunch the Bridge" in en:
+        fail("Win11 EN must not relaunch Bridge after Companion Restart")
+    if "puis relancez le Bridge" in fr:
+        fail("Win11 FR must not relaunch Bridge after Companion Restart")
+    must_contain(win11_en, "does **not** stop Companion", "Win11 EN Unregister vs Companion")
+    must_contain(
+        win11_fr,
+        "coupe **pas** **Start with Windows**",
+        "Win11 FR Unregister vs Companion",
+    )
+    must_contain(win11_en, "treats USB as connected", "Win11 EN USB inference honesty")
+    must_contain(win11_fr, "traite l’USB comme connecté", "Win11 FR USB inference honesty")
+    must_contain(
+        win11_en,
+        "open **Unitor MT4 Companion**",
+        "Win11 EN reboot last-resort Companion",
+    )
+    must_contain(
+        win11_fr,
+        "ouvrez **Unitor MT4 Companion**",
+        "Win11 FR reboot last-resort Companion",
+    )
+    must_contain(win11_en, "removed Companion", "Win11 EN other-account Companion leftover")
+    must_contain(win11_fr, "Companion déjà retiré", "Win11 FR other-account Companion leftover")
+    must_contain(win11_en, "Settings → Apps → Startup", "Win11 EN leftover Start how-to")
+    must_contain(
+        win11_fr,
+        "Paramètres → Applications → Démarrage",
+        "Win11 FR leftover Start how-to",
+    )
+    must_contain(win11_en, "Not responding / Unknown", "Win11 EN MIDI unknown label")
+    must_contain(win11_fr, "Not responding / Unknown", "Win11 FR MIDI unknown label")
 
 
 def check_authenticode_surfaces(iss_text: str, build_text: str) -> None:
@@ -470,6 +545,7 @@ def main() -> None:
     check_smoke_guide(paths.smoke)
     check_autostart_helpers(paths)
     check_authenticode_surfaces(iss_text, build_text)
+    _assert_win11_companion_guide_honesty()
     print("OK: dual-flavor installer contract checks passed")
     raise SystemExit(0)
 

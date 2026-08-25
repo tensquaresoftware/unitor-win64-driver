@@ -21,6 +21,12 @@ NOTIFYICONDATAW makeTrayData(HWND hwnd)
 }
 } // namespace
 
+bool restoreCompanionTrayIcon(HWND hwnd)
+{
+    removeCompanionTrayIcon(hwnd);
+    return addCompanionTrayIcon(hwnd);
+}
+
 bool addCompanionTrayIcon(HWND hwnd)
 {
     NOTIFYICONDATAW data = makeTrayData(hwnd);
@@ -107,4 +113,18 @@ void showCompanionTrayMenu(HWND hwnd)
     SetForegroundWindow(hwnd);
     TrackPopupMenu(menu, TPM_RIGHTBUTTON, cursor.x, cursor.y, 0, hwnd, nullptr);
     DestroyMenu(menu);
+}
+
+void handleCompanionTrayNotify(HWND hwnd, LPARAM lParam)
+{
+    const UINT notify = LOWORD(lParam);
+    if (notify == NIN_SELECT || notify == NIN_KEYSELECT || notify == WM_LBUTTONUP)
+    {
+        showCompanionWindowCentered(hwnd);
+        return;
+    }
+    if (notify == WM_CONTEXTMENU || notify == WM_RBUTTONUP)
+    {
+        showCompanionTrayMenu(hwnd);
+    }
 }

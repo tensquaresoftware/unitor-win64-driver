@@ -155,7 +155,8 @@ int measureStartWithWindowsWidth(HWND hwnd, HFONT font, UINT dpi)
 void applyTopRowWidths(HWND hwnd, LayoutMetrics& metrics, HFONT font)
 {
     metrics.checkboxWidth = measureStartWithWindowsWidth(hwnd, font, metrics.dpi);
-    const int leftover = metrics.innerWidth - metrics.buttonGap * 2 - metrics.checkboxWidth;
+    const int leftoverRaw = metrics.innerWidth - metrics.buttonGap * 2 - metrics.checkboxWidth;
+    const int leftover = leftoverRaw < 2 ? 2 : leftoverRaw;
     metrics.buttonWidth = leftover / 2;
 }
 

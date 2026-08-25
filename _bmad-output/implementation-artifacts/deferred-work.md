@@ -519,3 +519,8 @@ Design note already captured in the longevity guide (not an open deferral): afte
   summary: No single-instance mutex; two companion windows can each start a Bridge session.
   evidence: Review — restart is stop-then-one-start per window, not globally serialized.
 
+## Deferred from: code review of spec-8-1-companion-status-and-recovery.md (2026-08-26)
+
+- Live snapshot / USB probe / enum spawn stay outside Catch2 — pre-existing HWND-free test split (`Mt4CompanionTests` does not compile those sources). Loop 2 pins classifiers and copy helpers instead.
+- PostMessage-fail busy-clear can replace a logon-failed note with update-failed copy — rare full-queue path already in the posted-job handler; not introduced as a new product case.
+

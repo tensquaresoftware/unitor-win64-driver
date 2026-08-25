@@ -3,6 +3,7 @@
 #include "CompanionCopy.h"
 #include "CompanionLogon.h"
 #include "CompanionRecovery.h"
+#include "CompanionWinUtil.h"
 
 #include <string>
 
@@ -40,4 +41,26 @@ TEST_CASE("Missing Start with Windows preference defaults on", "[companion][logo
     REQUIRE(companionLogonWantedFromPref(false, 0));
     REQUIRE_FALSE(companionLogonWantedFromPref(true, 0));
     REQUIRE(companionLogonWantedFromPref(true, 1));
+}
+
+TEST_CASE("Tray launch hides first window and skips forward-show", "[companion][logon]")
+{
+    REQUIRE(companionShouldForwardShow(false));
+    REQUIRE_FALSE(companionShouldForwardShow(true));
+    REQUIRE(companionGuiShowCommand(5, false) == 5);
+    REQUIRE(companionGuiShowCommand(5, true) != 5);
+    REQUIRE(commandHasFlag(L"Mt4Companion.exe --tray", kCompanionTrayFlag));
+    REQUIRE_FALSE(commandHasFlag(L"Mt4Companion.exe", kCompanionTrayFlag));
+}
+
+TEST_CASE("Close quits when the notification-area icon was not added", "[companion][logon]")
+{
+    REQUIRE(companionShouldQuitOnClose(false));
+    REQUIRE_FALSE(companionShouldQuitOnClose(true));
+}
+
+TEST_CASE("Start with Windows pref-fail restores Run on disable", "[companion][logon]")
+{
+    REQUIRE(companionLogonPrefFailAction(true) == CompanionLogonPrefFailAction::DeleteRun);
+    REQUIRE(companionLogonPrefFailAction(false) == CompanionLogonPrefFailAction::RestoreRun);
 }

@@ -27,3 +27,8 @@ CompanionStatusFacts classifyCompanionStatus(const CompanionProbeSnapshot& snaps
 
 bool companionRestartEnabled(const CompanionStatusFacts& facts);
 bool companionRepairEnabled(const CompanionStatusFacts& facts);
+void companionActionEnablement(
+    const CompanionStatusFacts& facts,
+    bool busy,
+    bool& restartEnabled,
+    bool& repairEnabled);

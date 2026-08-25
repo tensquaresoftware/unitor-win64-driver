@@ -2,7 +2,7 @@
 
 #include <string>
 
-bool restartBridgeOnce(CompanionSessionHost& host, std::string& errorOut)
+CompanionRestartOutcome restartBridgeOnce(CompanionSessionHost& host, std::string& errorOut)
 {
     errorOut.clear();
     if (!host.stopRunningBridge(errorOut))
@@ -11,7 +11,7 @@ bool restartBridgeOnce(CompanionSessionHost& host, std::string& errorOut)
         {
             errorOut = kRestartStopFailedMessage;
         }
-        return false;
+        return CompanionRestartOutcome::StopFailed;
     }
     errorOut.clear();
     if (!host.startOneWmsSession(errorOut))
@@ -20,9 +20,9 @@ bool restartBridgeOnce(CompanionSessionHost& host, std::string& errorOut)
         {
             errorOut = kRestartStartFailedMessage;
         }
-        return false;
+        return CompanionRestartOutcome::StartFailed;
     }
-    return true;
+    return CompanionRestartOutcome::Succeeded;
 }
 
 CompanionRepairOutcome repairWindowsMidiOnce(
@@ -91,4 +91,9 @@ std::string companionPostedActionText(
 bool companionShouldRefreshAfterAction(bool success)
 {
     return success;
+}
+
+bool companionShouldRefreshAfterRestart(CompanionRestartOutcome outcome)
+{
+    return outcome != CompanionRestartOutcome::StopFailed;
 }

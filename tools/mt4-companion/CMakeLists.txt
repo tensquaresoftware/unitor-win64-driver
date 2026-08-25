@@ -32,6 +32,7 @@ add_executable(Mt4Companion WIN32
     CompanionWin32Host.cpp
     CompanionDialog.cpp
     CompanionDialogLayout.cpp
+    CompanionDialogPaint.cpp
     CompanionTray.cpp
     CompanionLogon.cpp
     "${UNITOR_COMPANION_GEN}/Mt4Companion.rc"
