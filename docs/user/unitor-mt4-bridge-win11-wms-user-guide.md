@@ -4,8 +4,8 @@ project: unitor-win64-driver
 title: Unitor MT4 Bridge — Windows 11 user guide
 author: Guillaume DUPONT
 created: 2026-08-21
-updated: 2026-08-21
-version: "1.1"
+updated: 2026-08-25
+version: "1.2"
 product_version: "0.1.0"
 ---
 
@@ -145,13 +145,15 @@ Only then start a SysEx exchange. **SysEx alone does not wake** Computer Mode: i
 
 ## Use several applications at once
 
-Several programs can open the same `MT4 In` / `MT4 Out` ports together (typically up to about **eight** clients). That is normal for this Windows MIDI Services path.
+**Ableton Live** and **MIDI-OX** can open the same `MT4 In` / `MT4 Out` ports together on this Windows MIDI Services path — lab-checked on Windows 11 with concurrent notes (for example Live Out → DIN loopback → In visible in MIDI-OX). The Bridge does **not** add its own “one client only” lock.
+
+Do **not** assume a fixed “about eight clients” ceiling on Windows MIDI Services: that figure comes from the **Windows 10 / virtualMIDI** path. On Windows 11, use what your DAW and Windows MIDI Services actually allow; two hosts at once is the proven comfort bar for this guide.
 
 If a program refuses to open a port that is already in use, or shows an error such as “exclusive”, “exclusive mode”, or “device in use”:
 
-1. Close the other DAW / editor that still holds the port.
-2. Rescan MIDI devices in the program you want to use.
-3. If needed, quit and relaunch **Unitor MT4 Bridge**, then rescan again.
+1. That is usually a **host / Windows** setting — **not** a Bridge policy Fail. Turn off exclusive / takeover MIDI options in the DAW if present.
+2. Close the other DAW / editor that still holds the port, then rescan MIDI.
+3. If the MT4 **Patch** light is on and the **USB** light is off, or MIDI stops in every app at once: the Bridge session likely ended. Quit the Bridge, use [Recover when MIDI is stuck](#recover-when-midi-is-stuck), unplug/replug the MT4 if lights stay wrong, then relaunch the Bridge and rescan.
 
 # Try your first SysEx transfer
 

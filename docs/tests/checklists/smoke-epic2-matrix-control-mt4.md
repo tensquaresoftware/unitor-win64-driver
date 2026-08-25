@@ -132,13 +132,13 @@ Expect Pass, including Catch2 `[framer][sysex]`, `[mapper][sysex]`, `[queue][sys
 | Win10 x64 | 5 | Live editor stream (7 B / 9 B) | | |
 | Win10 x64 | 7 | Mixed-wire tolerance | | |
 | Win10 x64 | 6 | Bank stress ≈100× 275 B (optional) | | |
-| Win11 x64 | 1 | Device Inquiry round-trip | | |
-| Win11 x64 | 2 | Single patch dump (~275 B) | | |
-| Win11 x64 | 3 | Master dump (~351 B) | | |
-| Win11 x64 | 4 | Edit-buffer / patch push (~275 B; `01` and/or `0D`) | | |
-| Win11 x64 | 5 | Live editor stream (7 B / 9 B) | | |
-| Win11 x64 | 7 | Mixed-wire tolerance | | |
-| Win11 x64 | 6 | Bank stress ≈100× 275 B (optional) | | |
+| Win11 x64 | 1 | Device Inquiry round-trip | Pass | 2026-08-25 · WMS · Matrix-1000 on In1/Out1 · Matrix-Control · Bridge `builds/debug/Debug/Bridge.exe` commit `06e0556` · reconfirmed live console (multiple Inquiry/Identity Reply lines) |
+| Win11 x64 | 2 | Single patch dump (~275 B) | Pass | 2026-08-25 · WMS · Internal Patches → Next Patch: GUI updated; Matrix-Control closed cleanly; Bridge stayed up (USB LED on). **Same-day history:** Fail ×2 earlier (Bridge exit / left Computer Mode) then Pass on later clean midisrv+USB+live-console session — treat as **intermittent** until soak/repro isolates pump-fail line. |
+| Win11 x64 | 3 | Master dump (~351 B) | Skip | 2026-08-25 · Matrix-Control standalone has **no UI action** that requests Master parameters (`requestMasterData` unused in UI). Not a Bridge Fail. Pipe ~351 B already credited via WMS harness mid 2026-08-21 — does **not** count as Matrix-Control GUI Pass. |
+| Win11 x64 | 4 | Edit-buffer / patch push (~275 B; `01` and/or `0D`) | Pass | 2026-08-25 · WMS · RAM-bank patch params edited then **Store** to synth memory; Bridge stayed up (`send_fail_msgs=0`). Note: Matrix-Control **Store** control stayed active after write (MC UI bug — track in Matrix-Control; not a Bridge Fail). |
+| Win11 x64 | 5 | Live editor stream (7 B / 9 B) | Pass | 2026-08-25 · WMS · Additional slider/param moves after Store; Matrix-Control quit cleanly; Bridge counters continued without pump fail. |
+| Win11 x64 | 7 | Mixed-wire tolerance | | Not run (optional if time) |
+| Win11 x64 | 6 | Bank stress ≈100× 275 B (optional) | Pass (harness cite) | Cite WMS harness bank 100% 2026-08-21 — not a Matrix-Control GUI bank export; optional only |
 
 ## Explicit fences
 
@@ -161,7 +161,7 @@ Task-1 provisional snapshot (does **not** close SM-2 / Task 5 Windows lab regres
 | Catch2 / `BridgeTests` `[framer][sysex]`, `[mapper][sysex]`, `[queue][sysex]` | Pass provisional (46 cases / 521 assertions, same host) — re-confirm on Windows lab before Task 5 |
 | Win10 x64 hard gates 1–5 + mixed-wire (#7) | |
 | Win10 x64 optional bank stress (#6) | |
-| Win11 x64 (when available; else Skip/N/A) | |
+| Win11 x64 (when available; else Skip/N/A) | #1 Pass · #2 Pass (earlier Fail ×2 intermittent) · #3 Skip (no MC Master-dump UI) · #4 Pass · #5 Pass · #6 harness cite · #7 not run (2026-08-25 WMS) |
 | No Matrix-Control linked into Bridge build (CAP-8) | Pass provisional (no refs in `src/` / `CMakeLists.txt`, 2026-08-05) — re-confirm at Task 5 |
 | No claim of ~4 h longevity (→ 2.5 / `smoke-epic2-longevity-mt4.md`) | Confirmed |
 | No Studio-Done latency numbers (→ Epic 5) | Confirmed |

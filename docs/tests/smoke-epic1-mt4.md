@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Smoke Epic 1 — MT4 (notes / CC)
 author: Guillaume DUPONT
 created: 2026-08-05
-updated: 2026-08-05
+updated: 2026-08-25
 ---
 
 
@@ -40,6 +40,15 @@ Ce guide te sert pour **les premiers essais réels** ce soir : brancher le MT4, 
 | Section 5 (boîtier → PC) | ✅ notes + CC sur **In 1 et In 2** → Ableton (`MT4 Input 1/2`) ; pitch/CC fidèles (lab : C3, CC7) ; root cause WinUSB ReadBulk = `wMaxPacketSize` (32) |
 | Section 6 (PC → boîtier) | ✅ notes + CC sur Out 1…4 ; **retest** 1er envoi Out 1 OK après sentinel `F5` |
 | Section 8 | ✅ Ctrl+C → Patch rouge, ports Live/PC désactivés (délai ~timeout bulk IN ~3 s possible) |
+
+**Retour labo Win11 + WMS (2026-08-25) — Story 6.3**
+
+| Étape | Résultat |
+|---|---|
+| OS / backend | **Windows 11 x64** · Bridge `--start-session --dev-zadig --midi-backend=wms` · commit `06e0556` · `builds/debug/Debug/Bridge.exe` |
+| Ports | ✅ `MT4 In 1/2` + `MT4 Out 1…4` visibles sous WMS (après reset midisrv + une session propre) |
+| Notes + CC court | ✅ **Pass** — DIN loopback rouge **Out 2 → In 2** ; note C3 (60) + CC7 value 90 round-trip (script lab éphémère sous `tests/lab-logs/wms-preflight-6-3/`) |
+| Remarque | Ce tampon **ferme** le trou notes/CC Win11 WMS de 6.3 ; il ne remplace pas le smoke Live/MIDI-OX historique Win10 ci-dessus |
 
 **Compteurs console** : lignes `device-host counters: …` dans **le même PowerShell** où tourne `Bridge.exe` (pas Ableton). Affichées par le **thread principal** de la CLI (comme les messages Start) : heartbeat ~3 s (y compris des zéros), puis dès qu’il y a du bulk IN, et encore au Stop. Au démarrage, une ligne `Emagic init/computer-mode: drained N bulk IN byte(s)` confirme le drain après le SysEx de réveil.
 

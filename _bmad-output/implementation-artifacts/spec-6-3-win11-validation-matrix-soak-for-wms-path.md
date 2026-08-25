@@ -2,7 +2,7 @@
 title: '6.3 Win11 Validation Matrix soak for WMS path'
 type: 'feature'
 created: '2026-08-21'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '2519b4f23b8cbc065a82acc45509a368208a7521'
 review_loop_iteration: 0
 context:
@@ -79,12 +79,12 @@ context:
 **Execution:**
 - [x] `docs/tests/lab-evidence/wms-short-sysex-2026-08-21/README.md` (or equivalent note) -- credit 2026-08-21 WMS mid/bank/long 100% + pointer to midisrv capsule; no re-run.
 - [x] `docs/tests/checklists/smoke-mt4-sysex-matrix-mid.md` (+ bank/long peers as applicable) -- stamp Win11 WMS from credited short runs.
-- [ ] `docs/tests/smoke-epic1-mt4.md` -- stamp Win11 WMS notes/CC from credited/observed lab (re-smoke only if undocumented).
+- [x] `docs/tests/smoke-epic1-mt4.md` -- stamp Win11 WMS notes/CC from credited/observed lab (re-smoke only if undocumented).
 - [x] `docs/tests/guide-operateur-smoke-6-3-win11-wms.md` -- operator pack: credited evidence first, then remaining holes (Matrix-Control GUI, multi-client).
-- [ ] `docs/tests/checklists/smoke-epic2-matrix-control-mt4.md` -- run Matrix-Control GUI `#1`–`#5` on Win11 WMS; stamp Pass/Fail (`#6` may cite harness; `#7` if time).
-- [ ] `docs/tests/smoke-epic3-multiclient-mt4.md` -- Live+MIDI-OX on WMS; stamp Win11; rewrite contract from virtualMIDI-only to WMS-aware.
-- [ ] `docs/user/unitor-mt4-bridge-win11-wms-user-guide.md` + FR twin -- align multi-client / exclusive-mode with Win11 evidence.
-- [ ] `_bmad-output/implementation-artifacts/sprint-status.yaml` -- done only after remaining-gap ACs land.
+- [x] `docs/tests/checklists/smoke-epic2-matrix-control-mt4.md` -- run Matrix-Control GUI `#1`–`#5` on Win11 WMS; stamp Pass/Fail (`#6` may cite harness; `#7` if time).
+- [x] `docs/tests/smoke-epic3-multiclient-mt4.md` -- Live+MIDI-OX on WMS; stamp Win11; rewrite contract from virtualMIDI-only to WMS-aware.
+- [x] `docs/user/unitor-mt4-bridge-win11-wms-user-guide.md` + FR twin -- align multi-client / exclusive-mode with Win11 evidence.
+- [x] `_bmad-output/implementation-artifacts/sprint-status.yaml` -- done only after remaining-gap ACs land.
 - [ ] Optional clock/MTC/longevity Win11 cells -- fill only if run; never invent Pass.
 
 **Acceptance Criteria:**
@@ -94,6 +94,8 @@ context:
 - Given the operator guide, when Monday starts, then it lists credited work first and only the remaining holes to run.
 
 ## Spec Change Log
+
+- 2026-08-25 — Closed remaining Win11 WMS holes: Epic 1 notes/CC stamp; Matrix-Control GUI `#1`/`#2`/`#4`/`#5` Pass (`#2` intermittent earlier Fail ×2), `#3` Skip (no MC Master-dump UI), `#6` harness cite; Epic 3 Live+MIDI-OX concurrent Pass with mid-loop Bridge session death documented; Win11 EN+FR multi-client guides WMS-honest (no false “eight” ceiling). Optional clock/MTC/longevity left blank. Robustness / companion UI deferred.
 
 ## Verification
 

@@ -473,3 +473,21 @@ Design note already captured in the longevity guide (not an open deferral): afte
 
 ## Note: lot 2 promoted smoke Setup-name mismatch from deferral into active Review Findings patches (2026-08-21).
 
+## Deferred from: build spec-6-3-win11-validation-matrix-soak-for-wms-path.md (2026-08-25)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-6-3-win11-validation-matrix-soak-for-wms-path.md`
+  summary: Intermittent Bridge session death under WMS (Matrix-Control Next Patch Fail ×2 then Pass; multi-client C3 loop died mid-stream — Patch LED / midisrv sticky). Capture `MIDI I/O pump failed` line and harden fail-closed librarian path.
+  evidence: Live console Win11 lab 2026-08-25; process exit without captured pump-fail string on later multi-client death.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-6-3-win11-validation-matrix-soak-for-wms-path.md`
+  summary: Friendly companion / tray UI for Bridge status + one-click midisrv/session recovery (musician-facing, not PowerShell Admin).
+  evidence: Product discussion during 6.3 lab; midisrv StopPending / enum sticky recovery still admin-only.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-6-3-win11-validation-matrix-soak-for-wms-path.md`
+  summary: Matrix-Control Master dump GUI (`#3`) unavailable — `requestMasterData` unused in UI; Store button stays active after write (MC bug).
+  evidence: Operator lab 2026-08-25; track in Matrix-Control repo, not Bridge.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-6-3-win11-validation-matrix-soak-for-wms-path.md`
+  summary: Optional Win11 clock / MTC / ≥1 h WMS longevity cells left blank (not run).
+  evidence: Spec Ask First default — out of 6.3 minimum.
+

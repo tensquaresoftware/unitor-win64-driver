@@ -4,8 +4,8 @@ project: unitor-win64-driver
 title: Unitor MT4 Bridge — Guide utilisateur Windows 11
 author: Guillaume DUPONT
 created: 2026-08-21
-updated: 2026-08-21
-version: "1.1"
+updated: 2026-08-25
+version: "1.2"
 product_version: "0.1.0"
 ---
 
@@ -145,13 +145,15 @@ Ensuite seulement, lancez un échange SysEx. **Le SysEx seul ne réveille pas** 
 
 ## Plusieurs applications à la fois
 
-Plusieurs programmes peuvent ouvrir les mêmes ports `MT4 In` / `MT4 Out` en même temps (en pratique jusqu’à environ **huit** clients). C’est normal sur ce chemin Windows MIDI Services.
+**Ableton Live** et **MIDI-OX** peuvent ouvrir les mêmes ports `MT4 In` / `MT4 Out` en même temps sur ce chemin Windows MIDI Services — vérifié en labo Windows 11 avec des notes concurrentes (par ex. Live Out → boucle DIN → In visible dans MIDI-OX). Le Bridge **n’ajoute pas** de verrou « un seul client ».
+
+Ne partez **pas** d’un plafond fixe « environ huit clients » sous Windows MIDI Services : ce chiffre vient du chemin **Windows 10 / virtualMIDI**. Sous Windows 11, comptez sur ce que votre DAW et Windows MIDI Services acceptent réellement ; **deux** hôtes en même temps est la barre de confort prouvée pour ce guide.
 
 Si un programme refuse d’ouvrir un port déjà pris, ou affiche une erreur du type « exclusive », « exclusive mode » ou « device in use » :
 
-1. Fermez l’autre DAW / éditeur qui tient encore le port.
-2. Relancez un rescan MIDI dans le programme que vous voulez utiliser.
-3. Au besoin, quittez et relancez **Unitor MT4 Bridge**, puis rescanner à nouveau.
+1. C’est en général un réglage **hôte / Windows** — **pas** un Fail de politique Bridge. Désactivez les options MIDI exclusives / takeover dans la DAW si elles existent.
+2. Fermez l’autre DAW / éditeur qui tient encore le port, puis rescanner le MIDI.
+3. Si le voyant **Patch** de la MT4 est allumé et le voyant **USB** éteint, ou si le MIDI s’arrête dans **toutes** les apps d’un coup : la session Bridge s’est probablement terminée. Quittez le Bridge, suivez [Rétablir le MIDI quand il est coincé](#rétablir-le-midi-quand-il-est-coincé), débranchez/rebranchez la MT4 si les voyants restent faux, puis relancez le Bridge et rescanner.
 
 # Faire un premier essai SysEx
 
