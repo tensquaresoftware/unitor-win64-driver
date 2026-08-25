@@ -476,8 +476,8 @@ Design note already captured in the longevity guide (not an open deferral): afte
 ## Deferred from: build spec-6-3-win11-validation-matrix-soak-for-wms-path.md (2026-08-25)
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-6-3-win11-validation-matrix-soak-for-wms-path.md`
-  summary: Intermittent Bridge session death under WMS (Matrix-Control Next Patch Fail ×2 then Pass; multi-client C3 loop died mid-stream — Patch LED / midisrv sticky). Capture `MIDI I/O pump failed` line and harden fail-closed librarian path.
-  evidence: Live console Win11 lab 2026-08-25; process exit without captured pump-fail string on later multi-client death.
+  summary: Intermittent Bridge session death under WMS (morning Next Patch Fail ×2 / C3 loop; Patch LED / midisrv sticky). 7.1 closed 2026-08-25 as dated diagnostic — after healthy MidiSrv, librarian Next Patch + notes held; no `MIDI I/O pump failed` line; pump fail-closed unchanged. Recapture that line if death returns; do not treat `--auto-session` as the fix.
+  evidence: Capsule `docs/tests/lab-evidence/wms-session-7-1-2026-08-25/README.md`; morning hang tee `bridge-matrix-control-20260825T140313.log`; held tees `…T142034.log` and `…T143934.log` (gitignored); operator Ask First 3.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-6-3-win11-validation-matrix-soak-for-wms-path.md`
   summary: Friendly companion / tray UI for Bridge status + one-click midisrv/session recovery (musician-facing, not PowerShell Admin).
@@ -496,4 +496,12 @@ Design note already captured in the longevity guide (not an open deferral): afte
 - source_spec: none
   summary: Musician companion / tray UI for Bridge status and one-click session or midisrv recovery without PowerShell Admin.
   evidence: Split from the combined 2026-08-25 intent so Epic 7 (WMS session survival) can ship independently; companion is Epic 8.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-wms-session-alive-librarian-daw.md`
+  summary: Epic 2 Matrix-Control Win11 `#2` and Epic 3 multi-client rows still describe the 6.3 intermittent death without a pointer to the 7.1 diagnostic capsule.
+  evidence: 7.1 review (defer) — credited stamps were not edited; a later checklist pass should link `docs/tests/lab-evidence/wms-session-7-1-2026-08-25/README.md`.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-wms-session-alive-librarian-daw.md`
+  summary: No automated test asserts that the first `recordPumpFailure` prints `MIDI I/O pump failed:` on stderr; proof remains a live death under tee.
+  evidence: 7.1 review (defer) — `BridgeTests` does not link `DeviceSession.cpp`; diagnostic close did not recapture a pump-path death.
 

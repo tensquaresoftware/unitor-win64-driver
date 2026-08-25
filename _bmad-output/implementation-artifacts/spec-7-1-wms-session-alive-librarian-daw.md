@@ -2,7 +2,7 @@
 title: '7.1 Keep WMS Bridge session alive during librarian and DAW use'
 type: 'bugfix'
 created: '2026-08-25'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '27345e047c8148623863af61d01343e5a529e29b'
 review_loop_iteration: 0
 context:
@@ -56,22 +56,22 @@ context:
 
 ## Code Map
 
-Death chain: `DeviceSession::recordPumpFailure` (`src/Device/DeviceSession.cpp` ~137–147) latches the first English reason and sets `stopPump_`. The reader exits (`DeviceSessionDeviceHost.cpp` `readerLoop` ~330–379). Ports stay up until the CLI 50 ms poll in `pollOneUnitOnce` (`src/App/MidiSessionMultiHostMatch.cpp` ~9–32) prints **`MIDI I/O pump failed (K=…): …`** or **`MIDI I/O session ended unexpectedly`**, then `dropFailedUnits` → `Stop()`. `--start-session` sets `recoverHotPlug=false` (`MidiSessionCli.cpp` ~144–148) so `runMultiUnitSessionLoop` (`MidiSessionMultiHostHotPlug.cpp` ~358–382) exits **1**.
+Death chain: first `DeviceSession::recordPumpFailure` (`src/Device/DeviceSessionSupport.cpp`) latches the English reason, sets `stopPump_`, then prints **`MIDI I/O pump failed: …`** with flush (pre-pump hangs never hit this). The reader exits (`DeviceSessionDeviceHost.cpp` `readerLoop`). Ports stay up until the CLI 50 ms poll in `pollOneUnitOnce` (`src/App/MidiSessionMultiHostMatch.cpp`) prints a second line **`MIDI I/O pump failed (K=…): …`** or **`MIDI I/O session ended unexpectedly`**, both flushed, then `dropFailedUnits` → `Stop()`. `--start-session` sets `recoverHotPlug=false` (`MidiSessionCli.cpp`) so `runMultiUnitSessionLoop` (`MidiSessionMultiHostHotPlug.cpp`) exits **1**. Operator-killed Bridge also often logs `Bridge exited code=-1` — that is not a pump death.
 
-Fail-closed call sites (touch only those the log names): `DeviceSessionDeviceHost.cpp` SendToHost overflow/fail, SysEx incomplete, ReadBulk failed; `DeviceSessionHostOutbound.cpp` outbound overflow, WriteBulk/encode fail; `DeviceSessionBulkInDeliver.cpp` oversized bulk IN, deliver-queue full, DecodeFromDevice; `DeviceSessionMatrixDump.cpp` short-dump rewrite fail. WMS BufferFull: `WmsMidiBackend.cpp` `sendUmpChunkWithRetry` ~172–208 (200 retries then `SendToHost` false → pump fail). Survive-already: short Matrix dump retry (`DeviceSessionMatrixDump.cpp` ~42–83); WMS convert errors drop on cerr (`WmsMidiBackendHost.cpp` ~67–78).
+Fail-closed call sites (touch only those a captured line names): `DeviceSessionDeviceHost.cpp` SendToHost overflow/fail, SysEx incomplete, ReadBulk failed; `DeviceSessionHostOutbound.cpp` outbound overflow, WriteBulk/encode fail; `DeviceSessionBulkInDeliver.cpp` oversized bulk IN, deliver-queue full, DecodeFromDevice; `DeviceSessionMatrixDump.cpp` short-dump rewrite fail. WMS BufferFull: `WmsMidiBackend.cpp` `sendUmpChunkWithRetry` (200 retries then `SendToHost` false → pump fail). Survive-already: short Matrix dump retry (`DeviceSessionMatrixDump.cpp`); WMS convert errors drop on cerr (`WmsMidiBackendHost.cpp`).
 
-Lab: `scripts/lab/start-bridge-wms-tee.ps1` tees to gitignored `tests/lab-logs/wms-preflight-6-3/`. Needles: `scripts/lab/lab_midi_common.py` `BRIDGE_FAIL_NEEDLES`. Retest cells: `docs/tests/checklists/smoke-epic2-matrix-control-mt4.md` Win11 `#2`; `docs/tests/smoke-epic3-multiclient-mt4.md` row 4. Recovery: `docs/tests/lab-evidence/wms-midisrv-restart-2026-08-21/README.md`. `--auto-session` (`runMt4AutoSession`, `recoverHotPlug=true`) is **read-only**.
+Lab: `scripts/lab/start-bridge-wms-tee.ps1` tees to gitignored `tests/lab-logs/wms-preflight-6-3/`. Needles: `scripts/lab/lab_midi_common.py` `BRIDGE_FAIL_NEEDLES` (includes `MIDI I/O pump failed` and `session ended unexpectedly`). Retest cells: `docs/tests/checklists/smoke-epic2-matrix-control-mt4.md` Win11 `#2`; `docs/tests/smoke-epic3-multiclient-mt4.md` row 4. Recovery: `docs/tests/lab-evidence/wms-midisrv-restart-2026-08-21/README.md`. `--auto-session` (`runMt4AutoSession`, `recoverHotPlug=true`) is **read-only**.
 
 **Read-only unless the captured line isolates them:** `src/Protocol/`, `src/Profile/`, `src/Midi/WmsMidiBackend*.cpp` (except Ask First BufferFull), installer, Auto-Start, 6.3 credited checklists.
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [x] Lab capture — morning tee hung in CreatePortSet (`bridge-matrix-control-20260825T140313.log`, no pump line). Afternoon live tee `bridge-matrix-control-20260825T142034.log`: session reached `MIDI I/O running`; **no** death / **no** `MIDI I/O pump failed`. Capsule: `docs/tests/lab-evidence/wms-session-7-1-2026-08-25/README.md`. Story stays open until a death line is captured.
-- [ ] Classify + Ask First — still blocked: no pump-fail / unexpected-end line on a dying session. Do not guess morning Fail ×2 sites.
-- [ ] Minimal Bridge change (only after agreement) — policy **not** changed. Observability-only: first `recordPumpFailure` prints `MIDI I/O pump failed: …` with flush (`DeviceSessionSupport.cpp`); CLI poll lines also flush.
-- [x] Narrow retest — 2026-08-25 afternoon: Next Patch `#2` ×5 Pass (synth + GUI); short Live + MIDI-OX C3 Out2→In2 held; `send_fail_msgs=0`. Honest: does **not** close the intermittent morning death.
-- [ ] Tracking — update deferred-work 6.3 session-death note and `sprint-status.yaml` 7.1 when closing; `python scripts/quality/lint-touched.py` if C++/Python changed.
+- [x] Lab capture — morning tee hung after Emagic init (`bridge-matrix-control-20260825T140313.log`; no CreatePortSet / pump line). Afternoon live tee `bridge-matrix-control-20260825T142034.log` and late-afternoon `bridge-matrix-control-20260825T143934.log`: `MIDI I/O running`; **no** death / **no** `MIDI I/O pump failed`. Capsule: `../../docs/tests/lab-evidence/wms-session-7-1-2026-08-25/README.md`.
+- [x] Classify + Ask First — no pump-fail / unexpected-end line on a dying session (do not guess morning Fail ×2 sites). Operator chose diagnostic close (option 3, 2026-08-25): keep fail-closed; no survive split.
+- [x] Minimal Bridge change — policy **not** changed after agreement. Observability-only already in `5590ea4`: first `recordPumpFailure` prints `MIDI I/O pump failed: …` with flush (`DeviceSessionSupport.cpp`); CLI poll lines also flush.
+- [x] Narrow retest — 2026-08-25 afternoon: Next Patch `#2` ×5 Pass + short Live + MIDI-OX C3. Late afternoon: Matrix-Control ×3 (5–7 Next Patch, mixed banks) + auto C3 Out2→In2 ~5.7 min held; `send_fail_msgs=0`. Honest: does **not** classify morning intermittent death.
+- [x] Tracking — deferred-work 6.3 session-death note updated; `sprint-status.yaml` 7.1 follows review; `python scripts/quality/lint-touched.py` exit 0 (no extra C++/Python this close).
 
 **Acceptance Criteria:**
 - Given a live WMS `--start-session` with tee, when the session death is reproduced or a clean Next Patch + short notes loop is captured, then the durable log holds the stderr line (pump failed or unexpected end) or an explicit “no line” gap — never an invented reason.
@@ -82,12 +82,35 @@ Lab: `scripts/lab/start-bridge-wms-tee.ps1` tees to gitignored `tests/lab-logs/w
 
 - 2026-08-25: Lab capture no-line gap recorded (tee hung in WMS CreatePortSet; enum TimeoutExpired). Observability-only Bridge print/flush of first pump failure; no survive-vs-fail-closed policy change.
 - 2026-08-25 afternoon: Narrow retest held (Next Patch ×5 + short C3 loop); no death line. Story stays open (operator chose keep hunting later; no pump policy change).
+- 2026-08-25 14:45 CEST: Operator Ask First **3** — diagnostic close (supersedes the afternoon “stays open” line). Late-afternoon tee held (MC ×3 Next Patch + auto C3 notes). Pump policy unchanged. No invented Pass.
+- 2026-08-25 review patches: Code Map retargeted to `DeviceSessionSupport.cpp` (dual stderr lines); hung-start wording no longer guesses CreatePortSet; `stopPump_` stored before first-fail print; `BRIDGE_FAIL_NEEDLES` includes unexpected-end. KEEP: fail-closed policy, Ask First 3 diagnostic close, observability-only print/flush, no `--auto-session` as the fix.
+
 ## Verification
 
 **Commands:**
 - `python scripts/quality/lint-touched.py` -- expected: exit 0 on any touched C++/Python.
 
 **Manual checks:**
-- Tee logs under `tests/lab-logs/wms-preflight-6-3/` — morning no-line hang; afternoon live session with **no** death line. Capsule `docs/tests/lab-evidence/wms-session-7-1-2026-08-25/README.md`.
-- Next Patch `#2` ×5 + short C3 loop: **Pass 2026-08-25 afternoon** (does not classify morning intermittent death).
+- Tee logs under `tests/lab-logs/wms-preflight-6-3/` — morning no-line hang; afternoon + 14:39 live sessions with **no** death line. Capsule `../../docs/tests/lab-evidence/wms-session-7-1-2026-08-25/README.md`.
+- Next Patch `#2` + short notes: **held 2026-08-25 afternoon and 14:39** (does not classify morning intermittent death).
 - `--auto-session` untouched as the product fix.
+- Diagnostic close (Ask First 3): fail-closed kept; recapture pump-fail line if death returns.
+
+## Suggested Review Order
+
+**Pump observability (policy unchanged)**
+
+- Latch stop first, then print the first English pump-fail line with flush.
+  [`DeviceSessionSupport.cpp:20`](../../src/Device/DeviceSessionSupport.cpp#L20)
+
+- CLI poll repeats the reason with unit `K=` and flushes both death lines.
+  [`MidiSessionMultiHostMatch.cpp:19`](../../src/App/MidiSessionMultiHostMatch.cpp#L19)
+
+**Lab hunt + diagnostic close**
+
+- Dated no-line gap, held Next Patch/notes, and the recapture plan.
+  [`README.md:5`](../../docs/tests/lab-evidence/wms-session-7-1-2026-08-25/README.md#L5)
+
+- Hunt needles now include unexpected-end as well as pump-failed.
+  [`lab_midi_common.py:20`](../../scripts/lab/lab_midi_common.py#L20)
+

@@ -52,7 +52,7 @@
 # - Retrospective appends its action items to action_items; sprint-status surfaces open ones
 
 generated: "2026-08-04T21:38:31Z"
-last_updated: "2026-08-25T12:00:00Z"
+last_updated: "2026-08-25T14:46:00Z"
 project: unitor-win64-driver
 project_key: NOKEY
 tracking_system: file-system
@@ -111,7 +111,7 @@ development_status:
 
   # Epic 7: WMS session survival for librarian and DAW use (post-6.3 lab)
   epic-7: in-progress
-  7-1-wms-session-alive-librarian-daw: in-progress
+  7-1-wms-session-alive-librarian-daw: review
   epic-7-retrospective: optional
 
   # Epic 8: Musician companion for Bridge recovery (split from 2026-08-25 intent)

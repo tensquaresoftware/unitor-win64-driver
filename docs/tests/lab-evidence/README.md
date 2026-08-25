@@ -14,6 +14,7 @@ Curated proof packs for lab failures and overnight runs that we want to remember
 | [`midi-path-harness-hardware-loop-2026-08-11/`](midi-path-harness-hardware-loop-2026-08-11/) | Hardware-loop Pass Out 2→In 2 with classical `jitter_us_p99` (~2.32 ms / ~0.73 ms; p99≡max at n=100); soft-echo OFF; Gate **(a)** confirm evidence |
 | [`wms-short-sysex-2026-08-21/`](wms-short-sysex-2026-08-21/) | Win11 + WMS short harness credit: Matrix mid / bank / long at **100 %** (2026-08-21); points at midisrv post-stop capsule — **not** Matrix-Control GUI UAT |
 | [`wms-midisrv-restart-2026-08-21/`](wms-midisrv-restart-2026-08-21/) | WMS midisrv post-stop enum stickiness + recovery (`Restart-Service midisrv`); provisional host-service cause |
+| [`wms-session-7-1-2026-08-25/`](wms-session-7-1-2026-08-25/) | Story 7.1 diagnostic: morning hang without pump line; after healthy MidiSrv, Next Patch + notes held; fail-closed unchanged |
 
 **Published method + latest tables (Story 5.2+):** [`docs/dev/measurements/`](../../dev/measurements/) — capsules here remain **raw evidence**; the measurements folder is the human-facing latest summary.
 

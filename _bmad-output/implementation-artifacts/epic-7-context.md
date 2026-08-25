@@ -17,7 +17,7 @@ After this epic, a Windows 11 studio user can keep one Bridge process alive unde
 - Do not treat ≥1 h single-session longevity, clock, or MTC as a hard close gate.
 - Do not mask a dying session with `--auto-session` as the only fix.
 - Out of scope: companion / tray UI; v1.0.0 tag/release; dual-MT4; Authenticode; virtualMIDI MSI embed; Matrix-Control Store sticky and Master-dump UI (other repo); custom kernel driver.
-- Fail closed when WinUSB bind or MIDI backend prerequisites are missing — never present empty port lists as success. Pump-error policy (kill session vs log/drop/survive) is decided in story 7.1 from lab evidence, not assumed here.
+- Pump-error policy (kill session vs log/drop/survive) stays **fail-closed** after 7.1 diagnostic close (2026-08-25 Ask First 3): no captured pump-fail line on a dying session, so no survive split. Recapture that line before changing sites.
 
 ## Technical Decisions
 

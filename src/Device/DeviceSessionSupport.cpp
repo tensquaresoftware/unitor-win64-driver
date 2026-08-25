@@ -28,11 +28,11 @@ void DeviceSession::recordPumpFailure(const std::string& message)
             firstFailure = true;
         }
     }
+    stopPump_.store(true);
     if (firstFailure)
     {
         std::cerr << "MIDI I/O pump failed: " << message << '\n' << std::flush;
     }
-    stopPump_.store(true);
 }
 
 bool isUniversalDeviceInquiry(const uint8_t* midiBytes, std::size_t byteCount) noexcept

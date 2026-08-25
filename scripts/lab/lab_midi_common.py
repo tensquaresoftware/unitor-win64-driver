@@ -19,6 +19,7 @@ READY_MARKERS = (
 
 BRIDGE_FAIL_NEEDLES = (
     "MIDI I/O pump failed",
+    "session ended unexpectedly",
     "WriteBulk failed",
     "WriteBulk skipped",
     "Host→device WriteBulk",
