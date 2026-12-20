@@ -1,0 +1,17 @@
+---
+description: Flux branche → une PR Ready en fin de chantier
+alwaysApply: true
+---
+
+# Flux branche → PR
+
+Always-on. Sans BMad obligatoire.
+
+Quand Guillaume demande une branche ou une feature hors `main` :
+
+1. Proposer un nom ; créer la branche seulement s’il confirme ou l’a déjà demandé
+2. Rappeler en une phrase : travail local → **une** PR Ready en fin → CI → merge si PR **et** `main` sont verts
+3. Pas de draft PR « pour lancer la CI tôt », sauf demande explicite
+4. Pas de push / PR / merge sans demande
+
+Avant merge : suivre `merge-ready.mdc`.

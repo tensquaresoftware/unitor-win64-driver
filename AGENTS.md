@@ -1,0 +1,60 @@
+# AGENTS.md — unitor-win64-driver
+
+Réponds à Guillaume en français. Code, identifiants, chemins, commandes : anglais tels quels.
+
+En cas de litige, `conventions.md` fait foi.
+
+Machine de travail : PC Windows.
+
+## Règles
+
+Lire `.cursor/rules/`.
+
+Produit, déjà là :
+
+- `communication-fr.md`
+- `unitor-win64-driver-project.mdc`
+- `cpp-standards.mdc`
+- `clean-code.mdc`
+- BMad déjà installé : `bmad-agent-chat-titles.mdc`, `bmad-clarity-bar.mdc`, `bmad-story-context-amorce.mdc`
+
+Ajoutées :
+
+- `comments.mdc`
+- `clean-code-principles.mdc`
+- `solid.mdc`
+- `tests.mdc`
+- `merge-ready.mdc`
+- `branch-pr-flow.mdc`
+
+Ne pas inventer de règles métier ici. WinUSB, Zadig, pont, installeur restent dans le dépôt. Les tests suivent `conventions.md` §8 et `tests.mdc`.
+
+## Fin de tâche de code
+
+Sur ce PC Windows, depuis la racine :
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+ctest --test-dir builds/debug -C Debug --output-on-failure
+python scripts/quality/lint-touched.py
+```
+
+Si le preset échoue sur le générateur : `cmake -S . -B builds/debug -A x64`, puis `cmake --build builds/debug --config Debug`.
+
+Seuils lint sur le **diff**, pas Boy Scout du fichier entier.
+
+Si une commande échoue : corriger le finding. Ne pas assouplir les plafonds.
+
+Ne pas inventer `Scripts/quality/run_quality_gate.sh`. Le dossier produit est `scripts/`.
+
+## Construction
+
+- Presets publics : `CMakePresets.json` (`debug`, `ci`)
+- Arbres sous `builds/` seulement
+- Pas de chemin machine commité
+- Détail Windows : `docs/dev/windows-ci-toolchain.md`
+
+## Git
+
+Commit, push, PR, merge : seulement sur demande explicite.

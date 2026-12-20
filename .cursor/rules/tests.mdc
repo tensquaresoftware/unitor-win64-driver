@@ -1,0 +1,30 @@
+---
+description: Tests — logique / protocole testés ; matériel et UI surtout manuels
+globs: "{src/**,tests/**,tools/**}"
+alwaysApply: false
+---
+
+# Tests C++
+
+En cas de litige, `conventions.md` §8 fait foi.
+
+## Périmètre
+
+- **Tester** : logique, protocole, mapping, fonctions pures
+- **Ne pas prétendre tester en unitaire** : USB live, DAW, callbacks matériels, dialogue Win32 / HWND
+- Matériel, WinUSB, DAW, SysEx : validation **manuelle** / labo
+- Ne pas tester en unitaire les wrappers Win32 minces sans logique
+
+## Méthode
+
+Nouveau comportement de logique : test qui exprime le contrat. AAA (Arrange, Act, Assert). Un test = un comportement. Nom explicite.
+
+F.I.R.S.T. : rapide, indépendant, répétable, auto-validant, écrit avec le code.
+
+Préférer TDD pour la logique protocole / mapping pure.
+
+## Cibles déjà là
+
+`BridgeTests` et `Mt4CompanionTests` couvrent la logique sans matériel live. Enregistrer tout nouveau fichier de test dans CMake.
+
+Pas de hardware ni de `sleep` dans les unitaires.
