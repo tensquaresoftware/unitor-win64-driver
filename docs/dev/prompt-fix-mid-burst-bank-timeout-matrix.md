@@ -2,7 +2,7 @@
 
 Copier-coller tel quel dans un **nouveau chat Cursor** (contexte frais).  
 Skill conseillé : **bmad-quick-dev**.  
-Projet : `C:\Users\Guillaume\Dev\Projects\unitor-win64-driver`
+Projet : racine du dépôt `unitor-win64-driver`
 
 ---
 

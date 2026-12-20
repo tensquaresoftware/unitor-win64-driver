@@ -12,11 +12,11 @@ Quand Guillaume demande si une PR / un merge / une branche est prête pour `main
 Machine de travail de ce projet : PC Windows. La cible locale existe.
 
 1. `git fetch origin main`
-2. `python scripts/quality/lint-touched.py --base origin/main`
+2. `bash scripts/quality/run_quality_gate.sh --base origin/main`
 3. Build + tests locaux : `cmake --preset debug`, `cmake --build --preset debug`, `ctest --test-dir builds/debug -C Debug --output-on-failure`. Si le preset échoue sur le générateur : `cmake -S . -B builds/debug -A x64`, puis `cmake --build builds/debug --config Debug`. La CI ne remplace pas ce build local. La validation matérielle Windows (MT4, WinUSB, DAW, SysEx) reste un critère labo distinct.
 4. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). Workflow produit : `.github/workflows/windows-build.yml`. Le signal de merge est le job `ci-success`.
 5. Verdict en français : oui / non / oui sous conditions, avec les preuves
 
 Ne pas créer de PR ni pusher sauf demande explicite.
 
-Ne pas inventer `Scripts/quality/run_quality_gate.sh`. Le dossier produit est `scripts/`.
+La porte unique est `bash scripts/quality/run_quality_gate.sh`. Le dossier produit est `scripts/`.

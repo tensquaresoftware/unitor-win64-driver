@@ -82,7 +82,7 @@ A KMDF / PortCls stack needs the WDK, Microsoft attestation signing for Secure B
 - MIT sources for the usermode C++ Bridge
 - Dual Public Installer flavors / packaging scripts (Inno Setup + INF) + release automation
 - End-user docs: [`docs/user/README.md`](docs/user/README.md)
-- Contributor docs: WinUSB bind, license honesty, Authenticode/SmartScreen policy (no certificate in this line), dual-machine loop, [release guide](docs/dev/release-guide.md)
+- Contributor docs: WinUSB bind, license honesty, Authenticode/SmartScreen policy (no certificate in this line), Windows work machine, [release guide](docs/dev/release-guide.md)
 
 **Community download shape:** `unitor-mt4-bridge-{version}-win11-wms-setup.exe` and `unitor-mt4-bridge-{version}-win10-virtualmidi-setup.exe` for the same version (plus docs zip). Win10 still requires **user-installed** virtualMIDI — never an embedded DLL from this project.
 
@@ -148,19 +148,19 @@ Build trees are expected under `builds/`. Coding standards: [`conventions.md`](c
 
 | Role | Machine |
 | --- | --- |
-| Design / editing | macOS (Cursor) |
-| Build, USB hardware tests, DAW checks (interim) | Windows 10/11 **64-bit** (Win10 still used for lab / Epic 5) |
-| Community backend / Epic 6 | Windows **11** lab (planned) |
+| Development, Cursor, local build, unit tests | Windows **10/11 x64** PC |
+| Hardware lab: WinUSB, DAW, SysEx, installer | Same Windows family; **Windows 10 x64** stays in the matrix |
+| Community backend / Epic 6 | Windows **11** lab |
 
 Language target: **C++17** usermode.
 
-How contributors split macOS edit vs Windows validate: [`docs/dev/contributor-dual-machine-loop.md`](docs/dev/contributor-dual-machine-loop.md).
+Contributor work machine and lab matrix: [`docs/dev/contributor-dual-machine-loop.md`](docs/dev/contributor-dual-machine-loop.md).
 
 ### Quality gate
 
 ```bash
 python -m pip install -r scripts/quality/requirements.txt
-python scripts/quality/lint-touched.py
+bash scripts/quality/run_quality_gate.sh
 ```
 
 ## Name & trademarks
@@ -193,7 +193,7 @@ Deep page: [`docs/dev/license-and-backends.md`](docs/dev/license-and-backends.md
 
 ## Contributing
 
-See [`contributing.md`](contributing.md) and the [dual-machine loop](docs/dev/contributor-dual-machine-loop.md). Issues and commit messages are in English. Hardware test reports (especially AMT8 / Unitor8) are welcome. Expect honest issues about install friction — that is preferred over marketing claims.
+See [`contributing.md`](contributing.md) and the [Windows work machine](docs/dev/contributor-dual-machine-loop.md). Issues and commit messages are in English. Hardware test reports (especially AMT8 / Unitor8) are welcome. Expect honest issues about install friction — that is preferred over marketing claims.
 
 ## Acknowledgments
 

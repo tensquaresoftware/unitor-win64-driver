@@ -1,7 +1,7 @@
 # Prompt — Revue de code transverse Epic 1 (MT4 MIDI de base)
 
 Copier-coller tel quel dans un **nouveau chat Cursor** (contexte frais), avec le skill **bmad-code-review** (ou revue adversariale / edge-case si tu préfères).  
-Projet : `C:\Users\Guillaume\Dev\Projects\unitor-win64-driver`  
+Projet : racine du dépôt `unitor-win64-driver`  
 Branche typique : `main` (dernier commit utile côté Bridge : `7d34b63` ou plus récent).
 
 ---

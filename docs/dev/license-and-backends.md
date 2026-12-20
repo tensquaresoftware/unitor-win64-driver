@@ -62,6 +62,6 @@ Public surfaces use **Ten Square Software** (README, LICENSE, installer branding
 
 - Install prerequisites / OS router: [`docs/user/README.md`](../user/README.md)
 - Release automation: [`release-guide.md`](release-guide.md)
-- Contributor dual-machine loop: [`contributor-dual-machine-loop.md`](contributor-dual-machine-loop.md)
+- Contributor Windows work machine: [`contributor-dual-machine-loop.md`](contributor-dual-machine-loop.md)
 - Operator smoke for this honesty bar: [`docs/tests/smoke-epic4-license-honesty-mt4.md`](../tests/smoke-epic4-license-honesty-mt4.md)
 - Authenticode / SmartScreen policy (no certificate purchase in this hobby project): [`authenticode-and-smartscreen.md`](authenticode-and-smartscreen.md) — operator smoke [`docs/tests/smoke-epic4-authenticode-smartscreen-mt4.md`](../tests/smoke-epic4-authenticode-smartscreen-mt4.md)

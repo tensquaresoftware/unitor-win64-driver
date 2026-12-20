@@ -7,7 +7,7 @@ paradigm: ports-and-adapters (device-session pipeline)
 scope: V1 usermode MIDI bridge for Emagic MT4 on Windows 10/11 x64 — WinUSB transport, Emagic cable map, VirtualMIDI ports, installer/CI/measurement harness
 status: final
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-12-20
 binds: [FR-1..FR-16, NFR-P1..P3, NFR-R1..R3, NFR-D1..D3, SM-1..SM-9]
 sources:
   - _bmad-output/planning-artifacts/prds/prd-unitor-win64-driver-2026-08-04/
@@ -163,13 +163,13 @@ flowchart TB
   - **UX acceptance checklist (short):** (1) few steps, (2) visible progress, (3) clear success screen, (4) VirtualMIDI prerequisite explicit, (5) WinUSB association succeeds, (6) Auto-Start wired, (7) one-time admin OK / daily admin not required, (8) minimal jargon.
   - Exact installer technology (WiX / Inno / other) is implementation choice under this checklist — not a second product decision.
 
-### AD-13 — CI and dual-machine loop (OQ-5)
+### AD-13 — CI and Windows work machine (OQ-5)
 
 - **Binds:** NFR-D3, conventions builds path
-- **Prevents:** Mac-only “green” with no Windows compile; undocumented validate gap; silent CI image drift
+- **Prevents:** Claiming green without a Windows compile; undocumented lab gap; silent CI image drift
 - **Rule:**
-  - **Minimum CI:** Windows hosted build of the Bridge (and harness when present) on every PR / main push — compile must pass.
-  - **Edit / validate split:** primary edit on macOS + Cursor; USB, DAW, SysEx, and Studio-Done measurements on Windows 10/11 x64 (Win10 mandatory in matrix). Document this loop in contributor docs.
+  - **Minimum CI:** Windows hosted build of the Bridge (and harness when present) on every PR / main push — compile must pass. Workflow stays Windows-only (`windows-build.yml`).
+  - **Work machine:** development, Cursor, local build, and unit tests run on a Windows 10/11 x64 PC. Hardware lab (WinUSB, DAW, SysEx, installer, Studio-Done measurements) stays on the same Windows family. **Windows 10 x64 remains mandatory** in the lab matrix. Document this in contributor docs.
   - Artifact output directory is **`builds/`** (never `build/` at repo root).
   - Pin a **specific** GitHub Actions Windows runner image at first scaffold (prefer `windows-2022`); do not rely on floating `windows-latest` as the long-term pin. `[ASSUMPTION: CMake 3.20+ minimum; raise if the pinned VS generator requires newer CMake.]`
 
@@ -307,7 +307,7 @@ flowchart TB
 | MIDI Path harness | `tools/midi-path-harness/` | AD-11 |
 | Installer UX bar | `installer/` + docs | AD-12 |
 | User docs / facade / SmartScreen | `docs/user/` | AD-19 |
-| CI / dual-machine | CI + `docs/dev/` | AD-13 |
+| CI / Windows work machine | CI + `docs/dev/` | AD-13 |
 | Quality gate | `scripts/quality/` | AD-15 |
 | Validation Matrix hosts | product (PRD) + tests | Convention + AD-8 |
 

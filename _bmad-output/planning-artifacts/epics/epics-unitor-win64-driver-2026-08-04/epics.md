@@ -89,7 +89,7 @@ NFR-R2: Hot-plug recovery without Windows reboot — CAP-11 / FR-11
 NFR-R3: SysEx bursts buffered for Matrix-Control librarian vectors (incomplete/corrupt dump = fail) — CAP-8 / CAP-17
 NFR-D1: Win10 x64 + Win11 x64; Win10 mandatory in Validation Matrix
 NFR-D2: Admin elevation at install only; not daily use
-NFR-D3: Dual-machine loop (edit macOS / validate Windows); CI minimum = Windows build
+NFR-D3: Windows work machine (dev, Cursor, local build, unit tests on Windows 10/11 x64; hardware lab on the same Windows family; Win10 x64 mandatory in the matrix); CI minimum = Windows build
 NFR-S1: Authenticode strongly recommended; unsigned OK with SmartScreen docs if certificate lags
 NFR-S2: No custom kernel driver attack surface in V1
 NFR-Q1: Touched C++ passes `scripts/quality/lint-touched.py` per `conventions.md`

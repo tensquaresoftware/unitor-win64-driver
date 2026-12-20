@@ -62,7 +62,7 @@ context:
 - `docs/tests/smoke-epic1-mt4.md` -- existing manual hardware smoke (link from CI doc; do not duplicate checklist)
 - `CMakeLists.txt` -- Bridge-only target today (no Tests); cite as unit-test gap
 - `src/Protocol/EmagicCableMapper.*`, `src/Profile/DeviceProfile.*`, `src/App/MapperSmoke.*` -- pure-logic candidates for a **follow-up** unit-test ticket (out of scope here)
-- Matrix reference (read-only inspiration): `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/.github/workflows/build-and-test.yml`
+- Matrix reference (read-only inspiration): `Matrix-Control/.github/workflows/build-and-test.yml`
 
 ## Tasks & Acceptance
 

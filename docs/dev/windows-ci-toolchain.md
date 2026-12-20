@@ -15,9 +15,9 @@ Pinned merge gate for the Bridge usermode host (WinUSB + virtualMIDI). Windows x
 
 | Job | Runner | Role |
 |---|---|---|
-| `quality-gate` | `ubuntu-latest` | `scripts/quality/lint-touched.py` on the PR/push C++ diff (`conventions.md` §3) |
+| `quality-gate` | `ubuntu-latest` | `bash scripts/quality/run_quality_gate.sh` on the PR/push diff (product metrics `lint-touched.py` for C++ and `scripts/` Python, comments, machine paths) |
 | `build` | `windows-2022` (not `windows-latest`) | After `quality-gate`: CMake configure + Release build; assert `Bridge.exe`; run `BridgeTests` via `ctest` (failure fails the job) |
-| `ci-success` | `ubuntu-latest` | Green only when both upstream jobs succeed (`always()` + explicit success checks) |
+| `ci-success` | `ubuntu-latest` | Runs with `if: ${{ always() && !cancelled() }}`; the step reads `needs.quality-gate.result` and `needs.build.result` and exits 1 unless both are `success` |
 
 Also: `permissions: contents: read`, and `concurrency` cancels superseded runs on the same PR/branch.
 
@@ -35,14 +35,15 @@ Configure fetches Catch2 (pinned commit `f7cfc885…` / tag `v3.8.0` via FetchCo
 
 ### Quality gate (CI)
 
-- PR: lint base = `origin/<base_ref>` (fetch base ref first).
-- Push to `main`: lint base = `github.event.before` when valid, else `HEAD~1`.
+- PR: gate base = `origin/<base_ref>` (fetch base ref first).
+- Push to `main`: gate base = `github.event.before` when valid, else `HEAD~1`.
+- Command: `bash scripts/quality/run_quality_gate.sh --base …`
 - Dependencies: `python3 -m pip install -r scripts/quality/requirements.txt`
-- Do **not** use `--all` as a failing CI gate (anti-drift on touched hunks only).
+- Do **not** use `--all` as a failing CI gate (anti-drift on touched hunks only). Machine paths stay blocking even in `--all`.
 
 ### What CI covers (automated)
 
-- Touched-diff C++ quality lint (`quality-gate`)
+- Touched-diff quality gate (`quality-gate`: product metrics, comments, machine paths)
 - Windows x64 Release build of `Bridge.exe`
 - Lean unit tests (`BridgeTests`): synthetic checks of MT4 `DeviceProfile` + `EmagicCableMapper` (+ shared mapper smoke vectors) — **no** live MT4 hardware, WinUSB, virtualMIDI, or DAW
 
@@ -60,13 +61,22 @@ Equivalent without presets: `cmake -S . -B builds/debug -A x64` then `cmake --bu
 
 Outputs must stay under `builds/` (e.g. `builds/debug`, `builds/ci`). Cursor/VS Code CMake Tools is pinned to preset `debug` via `.vscode/settings.json` so it does not recreate repo-root `build/`.
 
+Finish-of-task on the Windows work PC, from the repo root:
+
+```text
+cmake --preset debug
+cmake --build --preset debug
+ctest --test-dir builds/debug -C Debug --output-on-failure
+bash scripts/quality/run_quality_gate.sh
+```
+
 Optional CLI smoke (same mapper vectors as unit tests): `Bridge.exe --test-mapper`
 
-### Quality lint (any OS with git + Python)
+### Quality gate (Windows work PC; git + Python + bash)
 
 ```text
 python -m pip install -r scripts/quality/requirements.txt
-python scripts/quality/lint-touched.py --base origin/main
+bash scripts/quality/run_quality_gate.sh --base origin/main
 ```
 
 For a PR whose base is not `main`, use the same base ref CI uses (`origin/<base_branch>`).
@@ -94,7 +104,7 @@ Keep these on a Windows 10/11 x64 machine with hardware / DAW as needed:
 
 | Reused (adapted) | Omitted on purpose |
 |---|---|
-| `quality-gate` + `lint-touched` on diff | Multi-OS build matrix (macOS/Linux) |
+| `quality-gate` + product lint on diff | Multi-OS build matrix (macOS/Linux) |
 | `ci-success` as sole merge signal | Draft-PR fast tier / `ci-full` label |
 | `actions/checkout@v5` | JUCE checkout / plugin presets |
 | Push/PR base resolution for lint | `release.yml` / Authenticode packaging (see [`authenticode-and-smartscreen.md`](authenticode-and-smartscreen.md) — omitted until Guillaume adds a secrets-backed release workflow) |

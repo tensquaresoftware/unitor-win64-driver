@@ -1,5 +1,5 @@
 ---
-description: Quality gate — light principles; metrics enforced by scripts/quality/lint-touched.py
+description: Quality gate — light principles; finish with scripts/quality/run_quality_gate.sh
 alwaysApply: false
 globs: "**/*.{h,hpp,cpp,cc,cxx}"
 ---
@@ -39,6 +39,6 @@ In transfer callbacks and encode/decode loops on the latency-sensitive path: no 
 
 1. Project compiles (when a target exists).
 2. Relevant tests pass (when they exist).
-3. `python scripts/quality/lint-touched.py` passes on touched C++ under gate scopes.
+3. `bash scripts/quality/run_quality_gate.sh` passes on the ticket diff.
 
 If the analyser fails → fix the finding. **No** mandatory DESIGN → AUTO-REVIEW redesign loop.

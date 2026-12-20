@@ -32,21 +32,21 @@ jobs:
       - name: Install quality-gate dependencies
         run: python3 -m pip install -r scripts/quality/requirements.txt
 
-      - name: Lint touched C++ (quality gate)
+      - name: Run quality gate
         shell: bash
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             BASE_REF="origin/${{ github.base_ref }}"
             git fetch origin "${{ github.base_ref }}"
-            python3 scripts/quality/lint-touched.py --base "$BASE_REF"
+            bash scripts/quality/run_quality_gate.sh --base "$BASE_REF"
           else
             BEFORE="${{ github.event.before }}"
             if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
               && git rev-parse --verify "$BEFORE" >/dev/null 2>&1; then
-              python3 scripts/quality/lint-touched.py --base "$BEFORE"
+              bash scripts/quality/run_quality_gate.sh --base "$BEFORE"
             else
-              python3 scripts/quality/lint-touched.py --base "HEAD~1"
+              bash scripts/quality/run_quality_gate.sh --base "HEAD~1"
             fi
           fi
 
@@ -105,12 +105,24 @@ jobs:
   ci-success:
     name: ci-success
     needs: [quality-gate, build]
-    if: >-
-      always() &&
-      needs.quality-gate.result == 'success' &&
-      needs.build.result == 'success'
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: All CI legs passed
-        run: echo "quality-gate, build, Bridge.exe present, MidiPathHarness.exe and Mt4Companion.exe artifacts present, and BridgeTests and Mt4CompanionTests passed; merge gate green."
+      - name: All required CI legs passed
+        env:
+          QUALITY_GATE: ${{ needs.quality-gate.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          echo "quality-gate=${QUALITY_GATE}"
+          echo "build=${BUILD}"
+          if [ "${QUALITY_GATE}" != "success" ]; then
+            echo "A required job did not succeed."
+            exit 1
+          fi
+          if [ "${BUILD}" != "success" ]; then
+            echo "build must succeed."
+            exit 1
+          fi
+          echo "quality-gate, build, Bridge.exe present, MidiPathHarness.exe and Mt4Companion.exe artifacts present, and BridgeTests and Mt4CompanionTests passed; merge gate green."

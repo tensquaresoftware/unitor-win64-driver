@@ -37,16 +37,16 @@ Sur ce PC Windows, depuis la racine :
 cmake --preset debug
 cmake --build --preset debug
 ctest --test-dir builds/debug -C Debug --output-on-failure
-python scripts/quality/lint-touched.py
+bash scripts/quality/run_quality_gate.sh
 ```
 
 Si le preset échoue sur le générateur : `cmake -S . -B builds/debug -A x64`, puis `cmake --build builds/debug --config Debug`.
 
-Seuils lint sur le **diff**, pas Boy Scout du fichier entier.
+La porte unique est `bash scripts/quality/run_quality_gate.sh`. Elle lance les métriques produit (`scripts/quality/lint-touched.py`, C++ **et** Python de `scripts/`), les commentaires, et les chemins machine. Seuils sur le **diff**, pas Boy Scout du fichier entier.
 
 Si une commande échoue : corriger le finding. Ne pas assouplir les plafonds.
 
-Ne pas inventer `Scripts/quality/run_quality_gate.sh`. Le dossier produit est `scripts/`.
+Le dossier produit est `scripts/`.
 
 ## Construction
 

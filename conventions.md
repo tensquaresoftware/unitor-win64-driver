@@ -3,7 +3,7 @@
 **Author:** Guillaume DUPONT  
 **Organization:** Ten Square Software  
 **Context:** Windows 64-bit usermode MIDI USB bridge for Emagic Unitor-family interfaces (MT4 / AMT8 / Unitor8) — Cursor + BMad Method  
-**Revision date:** 2026-08-04
+**Revision date:** 2026-12-20
 
 ---
 
@@ -54,6 +54,7 @@ Vendor spelling (Tobias Erichsen): the product name is **virtualMIDI** (not `Vir
 
 > Guidance for judgment. **Mechanical thresholds** are enforced by  
 > `scripts/quality/lint-touched.py` (+ optional `.clang-tidy`) — see §3.  
+> Finish-of-task gate: `bash scripts/quality/run_quality_gate.sh`.  
 > There is **no** mandatory DESIGN → AUTO-REVIEW redesign loop on every task.
 
 ### 2.1 Lightweight coding loop
@@ -65,7 +66,7 @@ Before and while coding:
 - Detect duplication with WET nuance (§3.1 / §6.10) — duplicate once OK; factorize when stable
 - Use explicit, intention-revealing names; one clear responsibility per function/class (soft SRP). Do **not** use a descriptive comment as a substitute for a better name — rename or extract; comments explain *why*, not *what*
 - **Boy Scout limited to ticket scope** — improve the touched zone; do not rewrite an entire large file for one line
-- End of task: **compile** (when a target exists) + relevant tests + **`python scripts/quality/lint-touched.py`** on the diff
+- End of task: **compile** (when a target exists) + relevant tests + **`bash scripts/quality/run_quality_gate.sh`** on the diff
 
 If the analyser fails: fix the finding. Do not redesign unrelated code.
 
@@ -103,6 +104,7 @@ Use MCP `rename_chat` (`cursor-app-control`). Authoritative detail: `.cursor/rul
 
 > Realistic thresholds for a C++ usermode Windows MIDI/USB bridge (§3.1) and for project Python under `scripts/` (§3.4).  
 > **Enforced on touched files** by `scripts/quality/lint-touched.py` (and `.clang-tidy` when used for C++).  
+> The finish-of-task wrapper is `bash scripts/quality/run_quality_gate.sh` (metrics + comments + machine paths).  
 > Historical debt outside the ticket diff is a **separate chore**.
 
 ### 3.1 Code metrics — MAXIMUM limits
@@ -131,7 +133,7 @@ If a §3 metric conflicts with timing safety or clarity of the critical path: **
 
 1. Read the analyser finding (length / params / complexity / nesting / file size)
 2. Fix **that** signal — extract a helper, simplify branches, or split a file if the ticket owns that work
-3. Re-run `python scripts/quality/lint-touched.py`
+3. Re-run `bash scripts/quality/run_quality_gate.sh`
 4. Do **not** refactor untouched historical code “to green the whole tree” in the same ticket
 
 ### 3.3 Warning signs
@@ -174,13 +176,13 @@ WET→DRY for labs follows §3.1 duplication rules: duplicate once OK; factorize
 
 #### Finish criteria
 
-End of task: `python scripts/quality/lint-touched.py` must be green on the ticket diff (C++ **and** scripts). Do not mass-refactor untouched labs to green `--all`.
+End of task: `bash scripts/quality/run_quality_gate.sh` must be green on the ticket diff. Metrics still come from `lint-touched.py` (C++ **and** scripts). Do not mass-refactor untouched labs to green `--all`.
 
 ---
 
 ## 4. Self-Critique (light)
 
-> Short sanity pass. **Finish criteria:** compile + tests + `scripts/quality/lint-touched.py` on touched files.
+> Short sanity pass. **Finish criteria:** compile + tests + `bash scripts/quality/run_quality_gate.sh` on the ticket diff.
 
 ### 4.1 Quick design check
 
@@ -201,7 +203,7 @@ End of task: `python scripts/quality/lint-touched.py` must be green on the ticke
 ### 4.3 Golden rule
 
 > The **analyser and the compiler** decide the mechanical bar.  
-> If `lint-touched.py` fails on the diff → fix those findings before calling the task done.  
+> If `run_quality_gate.sh` fails on the diff → fix those findings before calling the task done.  
 > Untouched historical debt → note or separate chore.
 
 ---
@@ -210,8 +212,10 @@ End of task: `python scripts/quality/lint-touched.py` must be green on the ticke
 
 ### 5.1 System & Tools
 
-- **Primary machine:** MacBook Pro M5, macOS Tahoe — Cursor for design and most editing
-- **Target / validation machine:** Windows 10/11 64-bit PC — build, USB hardware tests, DAW checks
+- **Work machine:** Windows 10/11 x64 PC — Cursor, local build, unit tests, and day-to-day editing
+- **Lab / hardware:** same Windows family — WinUSB, DAW, SysEx, installer, Studio-Done measurements. **Windows 10 x64 stays mandatory** in the lab matrix
+- **CI:** `.github/workflows/windows-build.yml` remains Windows-only
+- **Machine paths in Git:** clone files must not contain personal machine paths. `scripts/quality/check_machine_paths.py` enforces this. Exception: `docs/tests/lab-evidence/` and `tests/lab-logs/` are lab captures and may keep authentic machine paths. Everything else stays blocking, including `docs/dev/`, `_bmad-output/`, `src/`, and `scripts/`.
 - **IDE / AI agent:** Cursor Pro+ (project rules in `.cursor/rules/`)
 - **Language:** C++17 minimum (raise only if architecture explicitly requires it)
 - **Build system:** CMake (expected); build trees under `builds/` only (e.g. `builds/debug`, `builds/ci`). Use `CMakePresets.json` / `cmake --preset debug`. Cursor pins CMake Tools to that preset via `.vscode/settings.json`.
@@ -222,7 +226,7 @@ End of task: `python scripts/quality/lint-touched.py` must be green on the ticke
 
 - Kickoff brief: `docs/dev/prompt-demarrage-projet-bmad.md`
 - BMad config: `_bmad/` — chat French, generated docs English
-- Quality gate SSOT: this file §3 + `scripts/quality/lint-touched.py`
+- Quality gate SSOT: this file §3 + `scripts/quality/run_quality_gate.sh` (metrics: `scripts/quality/lint-touched.py`)
 
 ---
 

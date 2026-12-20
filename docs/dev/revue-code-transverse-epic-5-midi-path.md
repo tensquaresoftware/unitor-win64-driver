@@ -2,7 +2,7 @@
 
 Copier-coller tel quel dans un **nouveau chat Cursor** (contexte frais), **après** (ou en s’appuyant sur) les revues Epic 1–4.  
 Skill conseillé : **bmad-code-review** (+ edge-case / adversariale si utile).  
-Projet : `C:\Users\Guillaume\Dev\Projects\unitor-win64-driver`
+Projet : racine du dépôt `unitor-win64-driver`
 
 ---
 

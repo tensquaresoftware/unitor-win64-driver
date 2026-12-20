@@ -25,6 +25,6 @@ Martin : les commentaires sont au mieux un mal nécessaire. « Because they lie.
 
 ## Porte
 
-Ce dépôt n’a pas encore de lint commentaires dédié. Ne pas inventer `Scripts/quality/`, `lint_comments.py`, ni un fichier d’exceptions pack.
+Porte unique : `bash scripts/quality/run_quality_gate.sh` depuis la racine. Elle lance `scripts/quality/lint_comments.py` sur le **diff**. Un faux positif se corrige ou se date dans `comment-exceptions.txt`, sans viser « zéro faux positif ».
 
-La porte produit actuelle reste `python scripts/quality/lint-touched.py` : métriques sur le **diff**, pas les commentaires. Appliquer cet esprit dès maintenant sur le diff du ticket. Un faux positif de commentaire se corrige ou se date, sans viser « zéro faux positif ».
+Le dossier produit est `scripts/`. Les métriques restent `scripts/quality/lint-touched.py` (C++ et Python de `scripts/`).

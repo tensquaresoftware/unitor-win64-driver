@@ -165,7 +165,7 @@ Le numéro « 2 » est un **canal USB interne** du boîtier (celui du MIDI Emagi
 2. Place-toi à la **racine du dépôt** (là où se trouvent `CMakeLists.txt` et `installer\`) — **pas** dans `builds\debug\Debug` :
 
 ```powershell
-cd C:\Users\Guillaume\Dev\Projects\unitor-win64-driver
+# Depuis la racine du dépôt (CMakeLists.txt et installer\)
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\installer\bind-mt4-winusb.ps1
 ```

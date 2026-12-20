@@ -1,6 +1,6 @@
 # Matrix-Control SysEx Extract — PRD Validation Matrix
 
-**Source repo:** `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control`  
+**Source repo:** `Matrix-Control` (sibling checkout)  
 **Purpose:** Concrete SysEx traffic Guillaume uses when validating a MIDI bridge (Unitor MT4 → Matrix-Control).  
 **Date:** 2026-08-04  
 **Confidence:** High for Matrix-1000 wire formats (encoder/constants + official-style reference doc); medium for Matrix-6/6R member bytes and split-patch paths (provisional / not primary in v1).
@@ -202,15 +202,15 @@ Guillaume can confirm these as **must-pass** bridge scenarios when Matrix-Contro
 
 | Topic | Path |
 |-------|------|
-| Constants / sizes / opcodes | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/MIDI/SysEx/SysExConstants.h` |
-| Message builders | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/MIDI/SysEx/SysExEncoder.cpp` |
-| Parser / validation | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/MIDI/SysEx/SysExParser.cpp` |
-| MIDI orchestration | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/MIDI/MidiManager.cpp` |
-| Async patch dump | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/MIDI/MidiManagerAsyncPatch.cpp` |
-| Device load sequence | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/Actions/PatchManagerActionHandlerDeviceLoad.cpp` |
-| Bank export loop | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/Actions/PatchManagerActionHandlerBankExport.cpp` |
-| Bank import / restore | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/Actions/PatchManagerActionHandlerBankImportWrite.cpp` |
-| Inter-SysEx delay | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Source/Core/MIDI/Queue/SysExDelayProfile.h` |
-| Golden encoder tests | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/Tests/Unit/SysExEncoderTests.cpp` |
-| M-1000 reference | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/_bmad-output/reference-docs/oberheim/oberheim-matrix-1000-midi-sysex-implementation.md` |
-| Bank utility spec | `/Volumes/Guillaume/Dev/Projects/JUCE/Matrix-Control/_bmad-output/implementation-artifacts/spec-bank-utility-import-export.md` |
+| Constants / sizes / opcodes | `Matrix-Control/Source/Core/MIDI/SysEx/SysExConstants.h` |
+| Message builders | `Matrix-Control/Source/Core/MIDI/SysEx/SysExEncoder.cpp` |
+| Parser / validation | `Matrix-Control/Source/Core/MIDI/SysEx/SysExParser.cpp` |
+| MIDI orchestration | `Matrix-Control/Source/Core/MIDI/MidiManager.cpp` |
+| Async patch dump | `Matrix-Control/Source/Core/MIDI/MidiManagerAsyncPatch.cpp` |
+| Device load sequence | `Matrix-Control/Source/Core/Actions/PatchManagerActionHandlerDeviceLoad.cpp` |
+| Bank export loop | `Matrix-Control/Source/Core/Actions/PatchManagerActionHandlerBankExport.cpp` |
+| Bank import / restore | `Matrix-Control/Source/Core/Actions/PatchManagerActionHandlerBankImportWrite.cpp` |
+| Inter-SysEx delay | `Matrix-Control/Source/Core/MIDI/Queue/SysExDelayProfile.h` |
+| Golden encoder tests | `Matrix-Control/Tests/Unit/SysExEncoderTests.cpp` |
+| M-1000 reference | `Matrix-Control/_bmad-output/reference-docs/oberheim/oberheim-matrix-1000-midi-sysex-implementation.md` |
+| Bank utility spec | `Matrix-Control/_bmad-output/implementation-artifacts/spec-bank-utility-import-export.md` |
