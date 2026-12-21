@@ -48,6 +48,10 @@ Si une commande échoue : corriger le finding. Ne pas assouplir les plafonds.
 
 Le dossier produit est `scripts/`.
 
+## Changelog
+
+Un changement produit visible se date dans `CHANGELOG.md` sous Unreleased.
+
 ## Construction
 
 - Presets publics : `CMakePresets.json` (`debug`, `ci`)

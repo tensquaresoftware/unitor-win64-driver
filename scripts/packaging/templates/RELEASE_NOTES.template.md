@@ -2,7 +2,7 @@
 
 ### What’s new
 
-<!-- Operators: replace this block before finalize/publish. Keep honesty bullets below. -->
+<!-- Operators: copy notable bullets from CHANGELOG.md Unreleased into this block before finalize/publish. Keep honesty bullets below. -->
 
 - Dual Setups for this version (Windows 11 WMS + Windows 10 virtualMIDI self-install).
 - _(Add notable Bridge / docs / installer changes here.)_

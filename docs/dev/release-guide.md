@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Release guide — dual Setups
 author: Guillaume DUPONT
 created: 2026-08-21
-updated: 2026-08-21
+updated: 2026-12-21
 ---
 
 # Release guide (operators)
@@ -31,7 +31,7 @@ There is **no** root `installers/` folder. Do not confuse `installer/` (sources)
 | Win11 Setup | `unitor-mt4-bridge-{cmake-ver}-win11-wms-setup.exe` | `unitor-mt4-bridge-0.1.0-win11-wms-setup.exe` |
 | Win10 Setup | `unitor-mt4-bridge-{cmake-ver}-win10-virtualmidi-setup.exe` | `unitor-mt4-bridge-0.1.0-win10-virtualmidi-setup.exe` |
 | Docs zip | `unitor-mt4-bridge-{tag}-docs.zip` | `unitor-mt4-bridge-0.1.0-docs.zip` |
-| Notes | `RELEASE_NOTES.md` (Release asset body source) | staged under `_local/releases/{tag}/` |
+| Notes | `RELEASE_NOTES.md` (generated GitHub Release body) | staged under `_local/releases/{tag}/` |
 | Checksums | `SHA256SUMS.txt` | staged + uploaded with the Release |
 
 **Prerelease note:** Setup EXE names always use the bare CMake `project(VERSION)` (no `-rc1` suffix). Tag, staging folder, docs zip, and notes title use the full tag (`0.1.0-rc1`). Templates use `{{ARTIFACT_VERSION}}` for Setup names and `{{VERSION}}` for the tag.
@@ -57,6 +57,12 @@ If both run, the second upload can clobber assets or waste a build. Prefer tag-p
 Both flavors share **one** Windows product identity (`AppId`): installing one Setup **replaces** the other under Program Files and Auto-Start. There is no side-by-side install.
 
 Never embed or redistribute teVirtualMIDI / virtualMIDI MSI/SDK (OQ-1). No Authenticode certificate purchase in this hobby line (OQ-3). Optional local signing via `scripts/packaging/sign-public-artifacts.ps1` (when present) is **not** a hard gate — unsigned builds remain the community default.
+
+## Changelog and Release notes
+
+`CHANGELOG.md` is the living source of notable product changes (Keep a Changelog, section `Unreleased`). `RELEASE_NOTES.md` is not versioned at the repository root: staging generates it under `_local/releases/{tag}/` from `scripts/packaging/templates/RELEASE_NOTES.template.md`. That staged file remains the GitHub Release body.
+
+Before `finalize`, the operator copies the notable bullets from `CHANGELOG.md` Unreleased into the template **What’s new** block.
 
 ## Version SSOT
 

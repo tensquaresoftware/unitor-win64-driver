@@ -30,6 +30,7 @@ Source complète : `conventions.md`. Brief produit : `docs/dev/prompt-demarrage-
 ## Fichiers clés
 
 - `conventions.md` — instructions personnelles + §3 porte qualité (autoritaire)
+- `CHANGELOG.md` — Keep a Changelog, section Unreleased
 - `scripts/quality/run_quality_gate.sh` — porte unique de fin de tâche (métriques `lint-touched.py`, commentaires, chemins machine)
 - `docs/dev/software-development-quality-principles.md` — glossaire des principes
 - `docs/dev/prompt-demarrage-projet-bmad.md` — brief MT4 / WinUSB / protocole Emagic

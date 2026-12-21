@@ -5,6 +5,7 @@
 - Commits only when explicitly requested
 - Commit messages and GitHub issues in English
 - Chat with the coding agent in French; generated BMad docs in English — see `conventions.md`
+- A visible product change is recorded in `CHANGELOG.md` under Unreleased
 
 ## Work machine
 

@@ -3,7 +3,7 @@
 **Author:** Guillaume DUPONT  
 **Organization:** Ten Square Software  
 **Context:** Windows 64-bit usermode MIDI USB bridge for Emagic Unitor-family interfaces (MT4 / AMT8 / Unitor8) — Cursor + BMad Method  
-**Revision date:** 2026-12-20
+**Revision date:** 2026-12-21
 
 ---
 
@@ -227,6 +227,7 @@ End of task: `bash scripts/quality/run_quality_gate.sh` must be green on the tic
 - Kickoff brief: `docs/dev/prompt-demarrage-projet-bmad.md`
 - BMad config: `_bmad/` — chat French, generated docs English
 - Quality gate SSOT: this file §3 + `scripts/quality/run_quality_gate.sh` (metrics: `scripts/quality/lint-touched.py`)
+- Changelog: `CHANGELOG.md` — Keep a Changelog; visible product changes go under Unreleased
 
 ---
 

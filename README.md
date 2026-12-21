@@ -83,6 +83,7 @@ A KMDF / PortCls stack needs the WDK, Microsoft attestation signing for Secure B
 - Dual Public Installer flavors / packaging scripts (Inno Setup + INF) + release automation
 - End-user docs: [`docs/user/README.md`](docs/user/README.md)
 - Contributor docs: WinUSB bind, license honesty, Authenticode/SmartScreen policy (no certificate in this line), Windows work machine, [release guide](docs/dev/release-guide.md)
+- Product changelog: [`CHANGELOG.md`](CHANGELOG.md)
 
 **Community download shape:** `unitor-mt4-bridge-{version}-win11-wms-setup.exe` and `unitor-mt4-bridge-{version}-win10-virtualmidi-setup.exe` for the same version (plus docs zip). Win10 still requires **user-installed** virtualMIDI — never an embedded DLL from this project.
 

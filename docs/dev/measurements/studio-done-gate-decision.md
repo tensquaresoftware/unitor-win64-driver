@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Studio-Done Gate decision record (timing anchors)
 author: Guillaume DUPONT
 created: 2026-08-11
-updated: 2026-08-11
+updated: 2026-12-21
 ---
 
 # Studio-Done Gate decision record (timing anchors)
@@ -88,7 +88,7 @@ For **(a)** (this pass):
 | Measurement banners | Timing anchors **confirmed**; `studio_done` claim allowed for Gate timing |
 | User guides | May state published studio timing anchors exist (with method honesty) |
 
-There is **no** root `CHANGELOG` — this decision doc + PRD OQ-2 + Spec / validation-matrix + measurement banners + user honesty surfaces are the release-note path.
+Measurement surfaces remain the timing-honesty path: this decision doc + PRD OQ-2 + Spec / validation-matrix + measurement banners + user honesty surfaces. `CHANGELOG.md` records notable product changes; it does not replace those surfaces.
 
 ### Adopted classical jitter definition (product sign-off)
 
