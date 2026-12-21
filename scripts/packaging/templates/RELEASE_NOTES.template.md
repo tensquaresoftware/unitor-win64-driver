@@ -32,7 +32,7 @@ Also attached: `unitor-mt4-bridge-{{VERSION}}-docs.zip` (four manuals + README r
 
 ### Honesty (do not collapse)
 
-- **MIT** = this repository’s Bridge/installer sources and docs
+- **PolyForm Noncommercial 1.0.0** = this repository’s Bridge/installer sources and docs (source-available, not OSI open source; official binaries usable under the additional end-user grant)
 - **virtualMIDI** = proprietary, separate; Windows 10 edition = user self-install only (OQ-1 — no redistribution clearance)
 - **Windows MIDI Services** = Windows 11 simpler edition backend
 

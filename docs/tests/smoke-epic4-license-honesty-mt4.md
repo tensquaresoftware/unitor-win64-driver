@@ -4,12 +4,12 @@ project: unitor-win64-driver
 title: Smoke Epic 4.3 — Technical docs and three-way license honesty
 author: Guillaume DUPONT
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-12-21
 ---
 
 # Smoke guide — Epic 4.3 license / backend honesty (MT4)
 
-Operator guide for **Story 4.3**: prove a reader can tell MIT (this repo) ≠ virtualMIDI (proprietary **interim lab**) ≠ Windows MIDI Services (**next community**, Win11) — without tribal knowledge from `_bmad-output/`.
+Operator guide for **Story 4.3**: prove a reader can tell this repository (PolyForm Noncommercial 1.0.0) ≠ virtualMIDI (proprietary, Win10 **self-install** community + lab) ≠ Windows MIDI Services (**shipping** community Win11 comfort) — without tribal knowledge from `_bmad-output/`.
 
 **Course correction (2026-08-10):** VirtualMIDI-linked community Releases are **out of scope**; WMS is the next community backend. Re-check docs wording against current [`license-and-backends.md`](../dev/license-and-backends.md) + README.
 
@@ -57,7 +57,7 @@ A contributor or community evaluator can trust public messaging about licenses a
 
 | # | Verification | Win10 x64 | Win11 x64 | Notes |
 |---|---|---|---|---|
-| 1 | README (or linked `docs/dev/license-and-backends.md`) states MIT ≠ virtualMIDI (Win10 **self-install** community + lab / proprietary) ≠ Windows MIDI Services (**shipping** community Win11 comfort) in plain language | N/A | N/A | Re-verify after Story 6.2 — dual shipping paths; OQ-1 no embed |
+| 1 | README (or linked `docs/dev/license-and-backends.md`) states this repository (PolyForm Noncommercial 1.0.0) ≠ virtualMIDI (Win10 **self-install** community + lab / proprietary) ≠ Windows MIDI Services (**shipping** community Win11 comfort) in plain language | N/A | N/A | Re-verify after Story 6.2 — dual shipping paths; OQ-1 no embed. LICENSE is no longer MIT. |
 | 2 | `aaron1a12/virtual-midi` cited as integration proof only / not a fork base | N/A | N/A | Docs-only any-checkout 2026-08-10: README Acknowledgments + license-and-backends.md — **Pass** |
 | 3 | Explicit “no GPL Linux sources vendored” (or equivalent) on a public/contributor surface; spot-check **source tree**: no vendored `midi.c` / `quirks-table.h` / aaron1a12 fork (exclude `builds/**/_deps`) | N/A | N/A | Content + source-tree check 2026-08-10: no `sound/usb/midi.c`, no `quirks-table.h`, no source `third_party/`, no aaron1a12 subtree — **Pass** |
 | 4 | Contributor dual-machine loop documented (macOS edit / Windows x64 validate; Win10 lab through Epic 5) | N/A | N/A | Docs-only any-checkout 2026-08-10: [`docs/dev/contributor-dual-machine-loop.md`](../dev/contributor-dual-machine-loop.md) + `contributing.md` — **Pass** |

@@ -1,5 +1,5 @@
 // Emagic F5 cable multiplex/demultiplex — Protocol layer (Profile + STL only).
-// MIT-original reimplementation of documented Emagic USB-MIDI wire behavior.
+// Original reimplementation of documented Emagic USB-MIDI wire behavior.
 
 #pragma once
 

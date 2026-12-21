@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: License and MIDI backends — three-way honesty
 author: Guillaume DUPONT
 created: 2026-08-10
-updated: 2026-08-21
+updated: 2026-12-21
 ---
 
 # License and MIDI backends
@@ -19,8 +19,8 @@ This page is the deep companion to the root [`README.md`](../../README.md) **Lic
 
 | Layer | What it is | What it is not |
 |---|---|---|
-| **MIT (this repository)** | Unitor MT4 Bridge sources, installer scripts, and project docs listed under [`LICENSE`](../../LICENSE) — copyright Guillaume DUPONT / **Ten Square Software** | A license for Tobias Erichsen’s virtualMIDI SDK or driver |
-| **virtualMIDI (proprietary, separate)** | Community **Win10** path when the user **self-installs** the driver ([teVirtualMIDI / virtualMIDI](https://www.tobias-erichsen.de/software/virtualmidi/virtualmidi-sdk.html)); also **lab / personal** on Win10/Win11. Any install that provides `teVirtualMIDI.dll` qualifies — **loopMIDI** / **rtpMIDI** are the usual examples | Covered by this repo’s MIT; freeware SDK; cleared for this project to **redistribute** Bridge/Setup binaries that embed the SDK/DLL/MSI |
+| **PolyForm Noncommercial 1.0.0 (this repository)** | Unitor MT4 Bridge sources, installer scripts, and project docs listed under [`LICENSE`](../../LICENSE) — Required Notice: Copyright 2026 **Ten Square Software**. Source-available, not OSI open source. Official Bridge and Setup binaries may be used under the additional end-user grant | A license for Tobias Erichsen’s virtualMIDI SDK or driver |
+| **virtualMIDI (proprietary, separate)** | Community **Win10** path when the user **self-installs** the driver ([teVirtualMIDI / virtualMIDI](https://www.tobias-erichsen.de/software/virtualmidi/virtualmidi-sdk.html)); also **lab / personal** on Win10/Win11. Any install that provides `teVirtualMIDI.dll` qualifies — **loopMIDI** / **rtpMIDI** are the usual examples | Covered by this repository license; freeware SDK; cleared for this project to **redistribute** Bridge/Setup binaries that embed the SDK/DLL/MSI |
 | **Windows MIDI Services (community Win11)** | Shipping **Win11** `MidiBackend` behind the same abstraction — comfort path for public ready-to-run binaries without a virtualMIDI prerequisite | Available as the community comfort backend on Windows 10; a reason to embed virtualMIDI |
 
 ### virtualMIDI redistribution honesty (OQ-1 — unchanged)
@@ -33,7 +33,7 @@ Therefore:
 - **Community Win11 Setup:** does **not** require virtualMIDI; uses Windows MIDI Services.
 - **Lab / personal:** virtualMIDI remains valid on Win10/Win11 via loopMIDI / rtpMIDI (or equivalent).
 
-Do not read “MIT repo” as permission to redistribute virtualMIDI.
+Do not read this repository license as permission to redistribute virtualMIDI.
 
 Vendor terms (paraphrase; always check the live page):  
 https://www.tobias-erichsen.de/software/virtualmidi/virtualmidi-sdk.html
@@ -44,7 +44,7 @@ Microsoft’s Windows MIDI Services path is the **Win11 community comfort** back
 
 ## Integration proof (not a fork base)
 
-[aaron1a12/virtual-midi](https://github.com/aaron1a12/virtual-midi) is cited as **existence proof** that virtualMIDI SDK integration can work on Windows. That repository is GPL-3.0 and vendors SDK materials. **Do not fork it** as this project’s base. This tree keeps an original MIT Bridge and loads `teVirtualMIDI.dll` at runtime when present (Win10 community + lab).
+[aaron1a12/virtual-midi](https://github.com/aaron1a12/virtual-midi) is cited as **existence proof** that virtualMIDI SDK integration can work on Windows. That repository is GPL-3.0 and vendors SDK materials. **Do not fork it** as this project’s base. This tree keeps an original Bridge implementation and loads `teVirtualMIDI.dll` at runtime when present (Win10 community + lab).
 
 ## Linux Emagic quirk sources — reference only
 

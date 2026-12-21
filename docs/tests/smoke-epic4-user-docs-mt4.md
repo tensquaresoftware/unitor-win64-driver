@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Smoke Epic 4.2 — End-user documentation (first MIDI / SysEx)
 author: Guillaume DUPONT
 created: 2026-08-10
-updated: 2026-08-21
+updated: 2026-12-21
 ---
 
 # Smoke guide — Epic 4.2 user docs (MT4 on Windows)
@@ -24,7 +24,7 @@ A musician who never saw the French lab smokes under `docs/tests/` can reach fir
 | Topic | Owner |
 |---|---|
 | Public Installer AD-12 UX / packaging | **4.1** (describe; do **not** redesign the wizard) |
-| Three-way MIT vs virtualMIDI vs Windows MIDI Services honesty + contributor dual-machine loop | **4.3** — [`docs/dev/license-and-backends.md`](../dev/license-and-backends.md), [`docs/dev/contributor-dual-machine-loop.md`](../dev/contributor-dual-machine-loop.md); close via [`smoke-epic4-license-honesty-mt4.md`](smoke-epic4-license-honesty-mt4.md) |
+| Three-way repository license vs virtualMIDI vs Windows MIDI Services honesty + contributor dual-machine loop | **4.3** — [`docs/dev/license-and-backends.md`](../dev/license-and-backends.md), [`docs/dev/contributor-dual-machine-loop.md`](../dev/contributor-dual-machine-loop.md); close via [`smoke-epic4-license-honesty-mt4.md`](smoke-epic4-license-honesty-mt4.md) |
 | Authenticode / SmartScreen honesty for unsigned public builds | **4.4** — [`docs/dev/authenticode-and-smartscreen.md`](../dev/authenticode-and-smartscreen.md); close via [`smoke-epic4-authenticode-smartscreen-mt4.md`](smoke-epic4-authenticode-smartscreen-mt4.md) |
 | Tobias MSI / VirtualMIDI embed | **OQ-1** — never embed; Win10 community = user self-install |
 | MIDI Path latency claims / harness | Epic **5** (never cite ASIO buffer size as MIDI proof) |

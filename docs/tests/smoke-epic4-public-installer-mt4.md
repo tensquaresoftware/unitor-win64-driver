@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Smoke Epic 4.1 — Public Installer (AD-12 UX bar)
 author: Guillaume DUPONT
 created: 2026-08-10
-updated: 2026-08-21
+updated: 2026-12-21
 ---
 
 # Smoke guide — Epic 4.1 Public Installer (MT4 on Windows)
@@ -63,7 +63,7 @@ Do **not** embed virtualMIDI MSI/DLL. Win10 community path = **user self-install
 | Topic | Owner |
 |---|---|
 | Polished end-user docs (first MIDI / SysEx / troubleshooting) | **4.2** — [`docs/user/README.md`](../user/README.md); close via [`smoke-epic4-user-docs-mt4.md`](smoke-epic4-user-docs-mt4.md) |
-| Three-way MIT vs virtualMIDI vs Windows MIDI Services honesty | **4.3** — [`docs/dev/license-and-backends.md`](../dev/license-and-backends.md); close via [`smoke-epic4-license-honesty-mt4.md`](smoke-epic4-license-honesty-mt4.md) |
+| Three-way repository license vs virtualMIDI vs Windows MIDI Services honesty | **4.3** — [`docs/dev/license-and-backends.md`](../dev/license-and-backends.md); close via [`smoke-epic4-license-honesty-mt4.md`](smoke-epic4-license-honesty-mt4.md) |
 | Authenticode / public catalog signing / SmartScreen honesty | **4.4** — [`docs/dev/authenticode-and-smartscreen.md`](../dev/authenticode-and-smartscreen.md); close via [`smoke-epic4-authenticode-smartscreen-mt4.md`](smoke-epic4-authenticode-smartscreen-mt4.md) |
 | Tobias MSI **embed** / DLL redistribution | **OQ-1** — never embed; Win10 = self-install; Win11 WMS = comfort path (**6.2**) |
 | WinUSB bind materials / GUID open policy | **1.3** (reuse; do not rewrite transport) |

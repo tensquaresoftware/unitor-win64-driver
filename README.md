@@ -1,18 +1,18 @@
 ﻿# unitor-win64-driver
 
-**Hobby / open-source** usermode bridge that makes Emagic Unitor-family USB MIDI interfaces work again on modern Windows — starting with the **MT4**.
+**Hobby / source-available** usermode bridge that makes Emagic Unitor-family USB MIDI interfaces work again on modern Windows — starting with the **MT4**.
 
 Built first for personal studio use (Matrix-Control and daily MIDI). Shared freely on GitHub so other musicians can benefit. **Ten Square Software** is the public facade; there is **no** code-signing certificate in this hobby project, and **no** promise of a polished commercial one-click install on every clean PC.
 
 There is no official 64-bit Emagic driver. The last vendor package targeted Windows XP (32-bit). Under Windows 10/11 the device enumerates over USB, but the stock class driver does not understand Emagic’s proprietary cable mapping, so DAWs never see usable MIDI ports.
 
-This project fixes that **without a custom kernel driver**: Microsoft **WinUSB** in user mode, an original Emagic protocol layer (MIT), and virtual MIDI ports exposed to your DAW via **Unitor MT4 Bridge**.
+This project fixes that **without a custom kernel driver**: Microsoft **WinUSB** in user mode, an original Emagic protocol layer, and virtual MIDI ports exposed to your DAW via **Unitor MT4 Bridge**.
 
 ## Project posture (read this first)
 
 | We aim for | We do **not** promise |
 | --- | --- |
-| Free MIT sources on GitHub | A code-signing / driver-catalog certificate for this hobby release |
+| Public source-available sources on GitHub | A code-signing / driver-catalog certificate for this hobby release |
 | Honest docs for musicians with little IT background | A polished commercial “double-click Setup on a clean PC and play the same evening” experience **without** extra USB steps |
 | A realistic **hobby install** path (SmartScreen explained + **guided WinUSB** when needed) | That Setup-alone will bind WinUSB on a brand-new PC (lab Fail `0xE000022F` without a trusted INF catalog) |
 | Dual community Setups: **Win11 + Windows MIDI Services** (comfort) and **Win10 + user-installed virtualMIDI** (parallel) | Redistributing or embedding Tobias Erichsen’s virtualMIDI MSI/SDK/DLL from this project (OQ-1) |
@@ -79,7 +79,7 @@ A KMDF / PortCls stack needs the WDK, Microsoft attestation signing for Secure B
 
 ## What ships in this repo
 
-- MIT sources for the usermode C++ Bridge
+- Source-available sources for the usermode C++ Bridge (`LICENSE`)
 - Dual Public Installer flavors / packaging scripts (Inno Setup + INF) + release automation
 - End-user docs: [`docs/user/README.md`](docs/user/README.md)
 - Contributor docs: WinUSB bind, license honesty, Authenticode/SmartScreen policy (no certificate in this line), Windows work machine, [release guide](docs/dev/release-guide.md)
@@ -180,8 +180,8 @@ Three separate claims — do not collapse them:
 
 | Claim | Meaning |
 | --- | --- |
-| **MIT (this repo)** | Bridge sources, installer scripts, and project docs under [`LICENSE`](LICENSE) — copyright Guillaume DUPONT / **Ten Square Software** |
-| **virtualMIDI (proprietary)** | Tobias Erichsen’s driver / SDK — **not** covered by this MIT license. Community **Win10** path = user **self-install** only; also lab/personal. Eval typically means [loopMIDI / rtpMIDI](https://www.tobias-erichsen.de/software/virtualmidi/virtualmidi-sdk.html) (or any install that provides `teVirtualMIDI.dll`). **Do not** embed or redistribute the SDK/DLL/MSI from this project (OQ-1). |
+| **PolyForm Noncommercial 1.0.0 (this repo)** | Bridge sources, installer scripts, and project docs under [`LICENSE`](LICENSE) — Required Notice: Copyright 2026 **Ten Square Software**. This is **source-available**, not OSI open source. Official Unitor MT4 Bridge and Setup binaries may be used under the additional end-user grant, including for commercial music production. Commercial use of the source, commercial redistribution, or a competing product based on this work require a **separate agreement** with Ten Square Software. |
+| **virtualMIDI (proprietary)** | Tobias Erichsen’s driver / SDK — **not** covered by this repository license. Community **Win10** path = user **self-install** only; also lab/personal. Eval typically means [loopMIDI / rtpMIDI](https://www.tobias-erichsen.de/software/virtualmidi/virtualmidi-sdk.html) (or any install that provides `teVirtualMIDI.dll`). **Do not** embed or redistribute the SDK/DLL/MSI from this project (OQ-1). |
 | **Windows MIDI Services (community Win11)** | Shipping **Win11** community comfort backend behind the same `MidiBackend` abstraction — public ready-to-run path without a virtualMIDI prerequisite |
 
 **Also:**

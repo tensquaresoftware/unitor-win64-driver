@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Smoke Epic 4.4 — Authenticode policy and SmartScreen honesty
 author: Guillaume DUPONT
 created: 2026-08-10
-updated: 2026-08-21
+updated: 2026-12-21
 ---
 
 # Smoke guide — Epic 4.4 Authenticode / SmartScreen honesty (MT4)
@@ -25,7 +25,7 @@ A musician downloading Setup from the official project channel is not silently a
 |---|---|
 | Public Installer AD-12 UX / wizard redesign | **4.1** (string/messaging only if bind-fail honesty needs a clearer unsigned/SmartScreen pointer; no wizard redesign) |
 | End-user UJ-1 / UJ-2 chapter structure under `docs/user/` | **4.2** (add SmartScreen section / troubleshooting; do **not** reopen single-file manual shape) |
-| Three-way MIT ≠ virtualMIDI ≠ Windows MIDI Services | **4.3** (cross-link only; do not rewrite license page) |
+| Three-way repository license ≠ virtualMIDI ≠ Windows MIDI Services | **4.3** (cross-link only; do not rewrite license page) |
 | Tobias MSI / VirtualMIDI-linked community binaries | **OQ-1 out of community scope** |
 | OQ-3 certificate purchase | **No certificate purchase / out of scope hobby** (Correct Course 2026-08-10) |
 | MIDI Path latency claims / harness | Epic **5** |

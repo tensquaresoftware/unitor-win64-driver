@@ -2,7 +2,7 @@
 
 **Unitor MT4 Bridge** lets an **Emagic MT4** MIDI interface work on **Windows 64-bit**. There is no official Emagic driver for modern Windows (the last one was **32-bit** only).
 
-This hobby / open-source project (Ten Square Software) ships **two editions** of the same version:
+This hobby / source-available project (Ten Square Software) ships **two editions** of the same version:
 
 | Your PC | Edition | Effort | Guide |
 |---|---|---|---|
@@ -35,4 +35,4 @@ This hobby / open-source project (Ten Square Software) ships **two editions** of
 
 **SmartScreen:** unsigned or little-known builds — **Run anyway** / **Exécuter quand même**. No Authenticode certificate in this hobby line. Clean-PC USB association often needs **guided** help (**Zadig**), not installer-alone success.
 
-**Licence honesty:** MIT ≠ virtualMIDI ≠ Windows MIDI Services — [`docs/dev/license-and-backends.md`](../dev/license-and-backends.md).
+**Licence honesty:** this repository (PolyForm Noncommercial 1.0.0) ≠ virtualMIDI ≠ Windows MIDI Services — [`docs/dev/license-and-backends.md`](../dev/license-and-backends.md).

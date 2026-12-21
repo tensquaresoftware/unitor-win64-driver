@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Unitor MT4 Bridge — Guide utilisateur Windows 10
 author: Guillaume DUPONT
 created: 2026-08-21
-updated: 2026-08-21
+updated: 2026-12-21
 version: "1.1"
 product_version: "0.1.0"
 ---
@@ -13,7 +13,7 @@ product_version: "0.1.0"
 
 **Unitor MT4 Bridge** permet d’utiliser une interface MIDI **Emagic MT4** sous **Windows 64 bits**. Suite au rachat de la société Emagic par Apple en juillet 2002, aucun pilote officiel n’est disponible pour un fonctionnement sous Windows moderne 64 bits (Windows 10/11). Le dernier pilote Windows fourni par Emagic ne prenait en charge que les systèmes **32 bits** (Windows 98 / 2000 / XP).
 
-Ce projet open source (Ten Square Software) est un effort **hobby** communautaire : sources gratuites sur GitHub, **pas** de certificat de signature payant, et **pas** de promesse que l’installation seule réussit toujours sur un PC tout neuf.
+Ce projet source-available (Ten Square Software) est un effort **hobby** communautaire : sources publiques sur GitHub, **pas** de certificat de signature payant, et **pas** de promesse que l’installation seule réussit toujours sur un PC tout neuf.
 
 ## Ce que couvre cette version
 
@@ -72,7 +72,7 @@ Dans cette version compatible Windows 10, le Bridge parle au DAW via **virtualMI
 
 Vérifiez ensuite la présence du fichier `teVirtualMIDI.dll` dans `C:\Windows\System32\`.
 
-**Pourquoi installer ce logiciel soi-même ?** virtualMIDI est propriétaire. Ce dépôt MIT **n’a pas** d’autorisation de redistribution et **n’embarquera jamais** la DLL ni le paquet d’installation dans le téléchargement du Bridge.
+**Pourquoi installer ce logiciel soi-même ?** virtualMIDI est propriétaire. Ce dépôt **n’a pas** d’autorisation de redistribution et **n’embarquera jamais** la DLL ni le paquet d’installation dans le téléchargement du Bridge.
 
 Sans la DLL, l’installateur du Bridge **échoue clairement**. Si votre DAW ne propose ensuite aucun port `MT4 In` / `MT4 Out`, ce n’est **pas** une installation réussie : les ports MIDI n’ont pas été créés (souvent faute de virtualMIDI). Corrigez le prérequis plutôt que d’ignorer une liste vide.
 

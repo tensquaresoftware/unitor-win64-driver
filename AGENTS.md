@@ -59,6 +59,10 @@ Un changement produit visible se date dans `CHANGELOG.md` sous Unreleased.
 - Pas de chemin machine commité
 - Détail Windows : `docs/dev/windows-ci-toolchain.md`
 
+## Licence
+
+La licence du dépôt est `LICENSE` (PolyForm Noncommercial 1.0.0, plus le grant des binaires officiels). Ne pas réintroduire MIT. virtualMIDI et Windows MIDI Services restent des claims séparés.
+
 ## Git
 
 Commit, push, PR, merge : seulement sur demande explicite.

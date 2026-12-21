@@ -4,7 +4,7 @@ project: unitor-win64-driver
 title: Unitor MT4 Bridge — Guide utilisateur Windows 11
 author: Guillaume DUPONT
 created: 2026-08-21
-updated: 2026-08-25
+updated: 2026-12-21
 version: "1.3"
 product_version: "0.1.0"
 ---
@@ -13,7 +13,7 @@ product_version: "0.1.0"
 
 **Unitor MT4 Bridge** permet d’utiliser une interface MIDI **Emagic MT4** sous **Windows 64 bits**. Suite au rachat de la société Emagic par Apple en juillet 2002, aucun pilote officiel n’est disponible pour un fonctionnement sous Windows moderne 64 bits (Windows 10/11). Le dernier pilote Windows fourni par Emagic ne prenait en charge que les systèmes **32 bits** (Windows 98 / 2000 / XP).
 
-Ce projet open source (Ten Square Software) est un effort **hobby** communautaire : sources gratuites sur GitHub, **pas** de certificat de signature payant, et **pas** de promesse que l’installation seule réussit toujours sur un PC tout neuf.
+Ce projet source-available (Ten Square Software) est un effort **hobby** communautaire : sources publiques sur GitHub, **pas** de certificat de signature payant, et **pas** de promesse que l’installation seule réussit toujours sur un PC tout neuf.
 
 ## Ce que couvre cette version
 
