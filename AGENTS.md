@@ -26,6 +26,7 @@ Ajoutées :
 - `tests.mdc`
 - `merge-ready.mdc`
 - `branch-pr-flow.mdc`
+- `chantier-on-branch.mdc`
 - `quality-review.mdc`
 
 Ne pas inventer de règles métier ici. WinUSB, Zadig, pont, installeur restent dans le dépôt. Les tests suivent `conventions.md` §8 et `tests.mdc`.
@@ -68,4 +69,4 @@ La licence du dépôt est `LICENSE` (PolyForm Noncommercial 1.0.0, plus le grant
 
 ## Git
 
-Commit, push, PR, merge : seulement sur demande explicite.
+Un chantier se fait sur une branche (`chantier-on-branch.mdc`). Commit, push, PR, merge : seulement sur demande explicite.
