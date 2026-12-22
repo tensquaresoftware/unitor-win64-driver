@@ -26,6 +26,7 @@ Ajoutées :
 - `tests.mdc`
 - `merge-ready.mdc`
 - `branch-pr-flow.mdc`
+- `quality-review.mdc`
 
 Ne pas inventer de règles métier ici. WinUSB, Zadig, pont, installeur restent dans le dépôt. Les tests suivent `conventions.md` §8 et `tests.mdc`.
 
@@ -45,6 +46,8 @@ Si le preset échoue sur le générateur : `cmake -S . -B builds/debug -A x64`, 
 La porte unique est `bash scripts/quality/run_quality_gate.sh`. Elle lance les métriques produit (`scripts/quality/lint-touched.py`, C++ **et** Python de `scripts/`), les commentaires, et les chemins machine. Seuils sur le **diff**, pas Boy Scout du fichier entier.
 
 Si une commande échoue : corriger le finding. Ne pas assouplir les plafonds.
+
+Fin de tâche : portes, puis revue courte `quality-review.mdc`.
 
 Le dossier produit est `scripts/`.
 

@@ -40,5 +40,6 @@ In transfer callbacks and encode/decode loops on the latency-sensitive path: no 
 1. Project compiles (when a target exists).
 2. Relevant tests pass (when they exist).
 3. `bash scripts/quality/run_quality_gate.sh` passes on the ticket diff.
+4. Short review `quality-review.mdc` is clean: SOLID, DRY, KISS, and the MIDI/USB critical path.
 
 If the analyser fails → fix the finding. **No** mandatory DESIGN → AUTO-REVIEW redesign loop.

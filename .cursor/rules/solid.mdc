@@ -28,3 +28,4 @@ En cas de litige, `conventions.md` fait foi.
 - Porte produit déjà là : **taille de fichier** (~400 lignes utiles, `conventions.md` §3, `python scripts/quality/lint-touched.py`). **Couches / DIP** (protocole / cœur ↛ glue WinUSB, installeur ou UI) : revue d’architecture ; ce lot n’ajoute pas de porte couches.
 - **OCP / LSP / ISP** : surtout en revue, pas en score automatique.
 - SRP (raison de changer / acteur) : revue. Les mots `Manager` / `Processor` / `Super` sont un signal de revue, pas un jeton interdit. Pas de score SOLID.
+- Revue courte obligatoire : `quality-review.mdc`. Une porte verte ne suffit plus.
