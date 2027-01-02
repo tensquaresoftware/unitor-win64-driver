@@ -48,7 +48,7 @@ La porte unique est `bash scripts/quality/run_quality_gate.sh`. Elle lance les m
 
 Si une commande échoue : corriger le finding. Ne pas assouplir les plafonds.
 
-Fin de tâche : portes, puis revue courte `quality-review.mdc`.
+Fin de tâche de code : portes, puis revue courte `quality-review.mdc`. Doc, copy, question : pas cette section.
 
 Le dossier produit est `scripts/`.
 
