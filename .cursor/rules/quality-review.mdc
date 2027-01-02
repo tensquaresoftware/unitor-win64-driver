@@ -1,5 +1,5 @@
 ---
-description: Revue qualité courte obligatoire — SOLID, DRY, KISS, chemin MIDI/USB, refus clair
+description: Revue qualité courte — SOLID, DRY, KISS, chemin MIDI/USB ; seulement après du code
 alwaysApply: true
 ---
 
@@ -13,8 +13,22 @@ En cas de litige, `conventions.md` fait foi.
 
 ## Quand
 
-- Fin de tâche de code.
+Sortir la section `## Revue qualité` **seulement** dans ces deux cas :
+
+- Fin de tâche de code : le diff touche du code, des tests, des scripts, de la config, un workflow, ou une page / un composant du produit.
 - Avant de dire qu’une PR / un merge est prêt (`merge-ready.mdc`).
+
+Ne pas sortir cette section, ni relancer les portes pour la remplir, dans ces cas :
+
+- question, avis, reformulation, lecture, plan ;
+- documentation, copy, textes éditoriaux, notes de chantier (`docs/`, `_bmad-output/`, markdown de brouillon, manuels) ;
+- réponse de chat qui n’a pas modifié de code.
+
+Une page encore au stade éditorial n’est pas du code. Dès que le travail touche le code du produit, la revue s’applique.
+
+Si une note de chantier risque un invariant (passation publiée, secret, chemin machine), le dire en une phrase dans la réponse. Pas le formulaire SOLID.
+
+`alwaysApply` sert à connaître ce déclencheur à chaque tour. Il n’autorise pas à coller la section après chaque réponse.
 
 ## Forme obligatoire
 
